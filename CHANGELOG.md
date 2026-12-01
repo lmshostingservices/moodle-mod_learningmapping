@@ -1,5 +1,11 @@
 # AI Mapping
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+- AI Course Builder Knowledge Checks show which questions assess each performance criterion ("1.1: Q1-Q5, 1.2: Q6-Q10"), from each question's own mapping. Before, every criterion showed every question of the quiz. Needs Knowledge Check 1.8.1 or later.
+- Long lists of codes in a mapped cell are shortened to ranges, so a cell reads "Q1-Q5" instead of "Q1, Q2, Q3, Q4, Q5".
+
 ## [1.1.0] - 2026-11-26
 
 ### Added
