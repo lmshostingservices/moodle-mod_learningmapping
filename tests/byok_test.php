@@ -29,7 +29,6 @@ use mod_learningmapping\local\byok;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_learningmapping\local\byok
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked provider received. */
     protected $requests = [];
