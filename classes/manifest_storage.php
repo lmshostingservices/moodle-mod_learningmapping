@@ -30,12 +30,25 @@
 
 namespace mod_learningmapping;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Stores large mapping manifests compressed.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class manifest_storage {
+    /** @var mixed Threshold. */
     const THRESHOLD = 524288;
+    /** @var mixed Prefix. */
     const PREFIX    = 'gz:';
 
+    /**
+     * Compress a manifest when it is large.
+     *
+     * @param ?string $data
+     * @return ?string
+     */
     public static function compress(?string $data): ?string {
         if ($data === null || $data === '') {
             return $data;
@@ -48,10 +61,16 @@ class manifest_storage {
             return $data;
         }
         $result = self::PREFIX . base64_encode($compressed);
-        error_log('[LM SAVE] Compressed ' . strlen($data) . ' B → ' . strlen($result) . ' B');
+        debugging('[LM SAVE] Compressed ' . strlen($data) . ' B → ' . strlen($result) . ' B', DEBUG_DEVELOPER);
         return $result;
     }
 
+    /**
+     * Expand a stored manifest.
+     *
+     * @param ?string $data
+     * @return ?string
+     */
     public static function decompress(?string $data): ?string {
         if ($data === null || $data === '') {
             return $data;

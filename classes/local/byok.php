@@ -569,7 +569,7 @@ AI COURSE BUILDER PLAN (authoritative): some activities say "Built in AI Course 
      * One scanned module in the mapping prompt.
      *
      * @param array $mod Module.
-     * @param bool $isVetFramework VET framework?
+     * @param bool $isvetframework VET framework?
      * @return string
      */
     private static function mapping_module(array $mod, bool $isvetframework): string {

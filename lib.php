@@ -19,11 +19,15 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Add a Learning Mapping instance.
+ *
+ * @param mixed $data
+ * @param mixed $mform
+ */
 function learningmapping_add_instance($data, $mform = null) {
     global $DB;
     learningmapping_pack_framework_fields($data);
@@ -33,6 +37,12 @@ function learningmapping_add_instance($data, $mform = null) {
     return $data->id;
 }
 
+/**
+ * Update a Learning Mapping instance.
+ *
+ * @param mixed $data
+ * @param mixed $mform
+ */
 function learningmapping_update_instance($data, $mform = null) {
     global $DB;
     learningmapping_pack_framework_fields($data);
@@ -53,9 +63,11 @@ function learningmapping_update_instance($data, $mform = null) {
 function learningmapping_store_mappingdata(int $mappingid, array $mappingdata, string $unitcode = ''): void {
     global $DB;
     $instance = $DB->get_record('learningmapping', ['id' => $mappingid], 'id', MUST_EXIST);
-    if (!isset($mappingdata['rows']) || !is_array($mappingdata['rows'])
+    if (
+        !isset($mappingdata['rows']) || !is_array($mappingdata['rows'])
             || !isset($mappingdata['columns']) || !is_array($mappingdata['columns'])
-            || !isset($mappingdata['cells']) || !is_array($mappingdata['cells'])) {
+            || !isset($mappingdata['cells']) || !is_array($mappingdata['cells'])
+    ) {
         throw new \moodle_exception('invalidmappingdata', 'learningmapping');
     }
     $encoded = json_encode($mappingdata, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
@@ -115,10 +127,12 @@ function learningmapping_pack_framework_fields($data) {
     }
     $data->framework = $framework;
     $data->frameworkdata = json_encode($frameworkdata);
-    foreach (['learningarea', 'strand', 'substrand', 'contentdescriptor', 'yearlevel',
+    foreach (
+        ['learningarea', 'strand', 'substrand', 'contentdescriptor', 'yearlevel',
         'achievementstandard', 'syllabus', 'theme', 'learningoutcome', 'level', 'syllabuscode',
         'course', 'courselearningoutcome', 'creditpoints', 'graduateattributes', 'program',
-        'requirement', 'role', 'policyreference'] as $key) {
+        'requirement', 'role', 'policyreference'] as $key
+    ) {
         unset($data->{'fw_' . $key});
     }
     for ($level = 1; $level <= 4; $level++) {
@@ -126,6 +140,11 @@ function learningmapping_pack_framework_fields($data) {
     }
 }
 
+/**
+ * Delete a Learning Mapping instance.
+ *
+ * @param mixed $id
+ */
 function learningmapping_delete_instance($id) {
     global $DB;
     if (!$DB->get_record('learningmapping', ['id' => $id])) {
@@ -135,6 +154,11 @@ function learningmapping_delete_instance($id) {
     return true;
 }
 
+/**
+ * Which Moodle features this activity supports.
+ *
+ * @param mixed $feature
+ */
 function learningmapping_supports($feature) {
     switch ($feature) {
         case FEATURE_MOD_INTRO:

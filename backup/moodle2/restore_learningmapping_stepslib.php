@@ -19,18 +19,31 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Restore learningmapping activity structure step.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class restore_learningmapping_activity_structure_step extends restore_activity_structure_step {
+    /**
+     * Define the backup or restore structure.
+     */
     protected function define_structure() {
         $paths = [];
         $paths[] = new restore_path_element('learningmapping', '/activity/learningmapping');
         return $this->prepare_activity_structure($paths);
     }
 
+    /**
+     * Restore one Learning Mapping record.
+     *
+     * @param mixed $data
+     */
     protected function process_learningmapping($data) {
         global $DB;
 
@@ -43,6 +56,9 @@ class restore_learningmapping_activity_structure_step extends restore_activity_s
         $this->apply_activity_instance($newitemid);
     }
 
+    /**
+     * Restore the activity's files.
+     */
     protected function after_execute() {
         $this->add_related_files('mod_learningmapping', 'intro', null);
     }

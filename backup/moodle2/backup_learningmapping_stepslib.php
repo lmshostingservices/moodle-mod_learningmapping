@@ -19,12 +19,20 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Backup learningmapping activity structure step.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class backup_learningmapping_activity_structure_step extends backup_activity_structure_step {
+    /**
+     * Define the backup or restore structure.
+     */
     protected function define_structure() {
         $learningmapping = new backup_nested_element('learningmapping', ['id'], [
             'name', 'intro', 'introformat', 'unitcode', 'framework', 'frameworkdata',

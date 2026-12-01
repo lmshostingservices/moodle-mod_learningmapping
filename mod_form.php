@@ -19,13 +19,23 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
+/**
+ * Activity settings form for Learning Mapping.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class mod_learningmapping_mod_form extends moodleform_mod {
+    /**
+     * Define the activity settings form.
+     */
     public function definition() {
         $mform = $this->_form;
 
@@ -47,7 +57,8 @@ class mod_learningmapping_mod_form extends moodleform_mod {
         $mform->setDefault('framework', 'vet');
         $mform->addHelpButton('framework', 'framework', 'learningmapping');
         $mform->addElement('hidden', 'frameworkdata', '');
-        $mform->setType('frameworkdata', PARAM_RAW); // pipeline-ignore: PARAM_RAW — preserve hidden framework JSON; decode it before use.
+        // phpcs:ignore moodle.Commenting.InlineComment.NotCapital
+        $mform->setType('frameworkdata', PARAM_RAW); // pipeline-ignore: PARAM_RAW — hidden framework JSON, decoded before use.
 
         $frameworkfields = [
             'au_curriculum' => [
@@ -86,10 +97,12 @@ class mod_learningmapping_mod_form extends moodleform_mod {
             }
         }
         for ($level = 1; $level <= 4; $level++) {
-            $mform->addElement('text', 'fw_customlabel' . $level, get_string('customlevellabel', 'learningmapping', $level), ['size' => '30']);
+            $customlabel = get_string('customlevellabel', 'learningmapping', $level);
+            $mform->addElement('text', 'fw_customlabel' . $level, $customlabel, ['size' => '30']);
             $mform->setType('fw_customlabel' . $level, PARAM_TEXT);
             $mform->hideIf('fw_customlabel' . $level, 'framework', 'neq', 'custom');
-            $mform->addElement('text', 'fw_customvalue' . $level, get_string('customlevelvalue', 'learningmapping', $level), ['size' => '64']);
+            $customvalue = get_string('customlevelvalue', 'learningmapping', $level);
+            $mform->addElement('text', 'fw_customvalue' . $level, $customvalue, ['size' => '64']);
             $mform->setType('fw_customvalue' . $level, PARAM_TEXT);
             $mform->hideIf('fw_customvalue' . $level, 'framework', 'neq', 'custom');
         }
@@ -104,26 +117,33 @@ class mod_learningmapping_mod_form extends moodleform_mod {
         $this->add_action_buttons();
     }
 
-    public function data_preprocessing(&$default_values) {
-        $default_values['framework'] = $default_values['framework'] ?? 'vet';
+    /**
+     * Prepare stored values for the form.
+     *
+     * @param mixed $defaultvalues
+     */
+    public function data_preprocessing(&$defaultvalues) {
+        $defaultvalues['framework'] = $defaultvalues['framework'] ?? 'vet';
         $frameworkdata = [];
-        if (!empty($default_values['frameworkdata'])) {
-            $decoded = json_decode($default_values['frameworkdata'], true);
+        if (!empty($defaultvalues['frameworkdata'])) {
+            $decoded = json_decode($defaultvalues['frameworkdata'], true);
             if (is_array($decoded)) {
                 $frameworkdata = $decoded;
             }
         }
-        foreach (['learningarea', 'strand', 'substrand', 'contentdescriptor', 'yearlevel',
+        foreach (
+            ['learningarea', 'strand', 'substrand', 'contentdescriptor', 'yearlevel',
             'achievementstandard', 'syllabus', 'theme', 'learningoutcome', 'level', 'syllabuscode',
             'course', 'courselearningoutcome', 'creditpoints', 'graduateattributes', 'program',
-            'requirement', 'role', 'policyreference'] as $key) {
-            $default_values['fw_' . $key] = $frameworkdata[$key] ?? '';
+            'requirement', 'role', 'policyreference'] as $key
+        ) {
+            $defaultvalues['fw_' . $key] = $frameworkdata[$key] ?? '';
         }
         $customlevels = $frameworkdata['customLevels'] ?? [];
         for ($level = 1; $level <= 4; $level++) {
             $custom = $customlevels[$level - 1] ?? [];
-            $default_values['fw_customlabel' . $level] = $custom['label'] ?? '';
-            $default_values['fw_customvalue' . $level] = $custom['value'] ?? '';
+            $defaultvalues['fw_customlabel' . $level] = $custom['label'] ?? '';
+            $defaultvalues['fw_customvalue' . $level] = $custom['value'] ?? '';
         }
     }
 }

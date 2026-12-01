@@ -16,8 +16,6 @@
 
 namespace mod_learningmapping\aicoursebuilder;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * AI Course Builder adapter for AI Mapping.
  *
@@ -26,13 +24,28 @@ defined('MOODLE_INTERNAL') || die();
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class generator {
+    /** @var string The plugin's component name. */
     private const COMPONENT = 'mod_learningmapping';
+    /** @var mixed Price per analysis. */
     private const PRICE_PER_ANALYSIS = 100;
 
+    /**
+     * Credits one activity will use.
+     *
+     * @param array $brief
+     * @return int
+     */
     public static function native_estimate(array $brief): int {
         return self::PRICE_PER_ANALYSIS;
     }
 
+    /**
+     * Start generating one activity.
+     *
+     * @param int $cmid
+     * @param array $brief
+     * @return string
+     */
     public static function native_generate(int $cmid, array $brief): string {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
@@ -79,6 +92,13 @@ class generator {
         return clean_param((string)$started['jobId'], PARAM_ALPHANUMEXT);
     }
 
+    /**
+     * Where a generation job is up to.
+     *
+     * @param int $cmid
+     * @param string $jobid
+     * @return array
+     */
     public static function native_status(int $cmid, string $jobid): array {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
@@ -96,11 +116,16 @@ class generator {
             return ['status' => 'running', 'retryable' => false];
         }
         if (($poll['status'] ?? '') === 'error') {
-            return ['status' => 'failed', 'retryable' => (bool)preg_match('/timeout|timed out|providers exhausted|temporarily|overloaded|rate limit/i', (string)($poll['error'] ?? '')), 'error' => clean_param((string)($poll['error'] ?? 'AI Mapping generation failed.'), PARAM_TEXT)];
+            $reason = (string)($poll['error'] ?? '');
+            $transient = '/timeout|timed out|providers exhausted|temporarily|overloaded|rate limit/i';
+            return ['status' => 'failed', 'retryable' => (bool)preg_match($transient, $reason),
+                'error' => clean_param($reason !== '' ? $reason : 'AI Mapping generation failed.', PARAM_TEXT)];
         }
         $result = $poll['result'] ?? null;
-        if (($poll['status'] ?? '') !== 'done' || !is_array($result) || empty($result['ok']) || !is_array($result['mappings'] ?? null)) {
-            return ['status' => 'failed', 'retryable' => false, 'error' => clean_param((string)($result['error'] ?? 'AI Mapping returned an invalid result.'), PARAM_TEXT)];
+        $valid = is_array($result) && !empty($result['ok']) && is_array($result['mappings'] ?? null);
+        if (($poll['status'] ?? '') !== 'done' || !$valid) {
+            $reason = (string)($result['error'] ?? 'AI Mapping returned an invalid result.');
+            return ['status' => 'failed', 'retryable' => false, 'error' => clean_param($reason, PARAM_TEXT)];
         }
         $unit = $DB->get_record('local_aicoursebuilder_unit', ['courseid' => $cm->course], 'programid', MUST_EXIST);
         $rows = self::outcome_rows((int)$unit->programid, (int)$cm->course, ($instance->framework ?? 'vet') === 'vet');
@@ -116,7 +141,7 @@ class generator {
                 if (!is_string($suggestion) || trim($suggestion) === '') {
                     continue;
                 }
-                $cells[$rowid . '::' . (string)$columnid] = $suggestion;
+                $cells[$rowid . '::' . (string)$columnid] = self::compact_code($suggestion);
                 $type = $mapping['coverageTypes'][$columnid] ?? null;
                 if (in_array($type, ['introduced', 'practised', 'assessed'], true)) {
                     $coverage[$rowid . '::' . (string)$columnid] = $type;
@@ -124,6 +149,7 @@ class generator {
             }
         }
         self::add_planned_links((int)$cm->course, $rows, $cells, $coverage);
+        self::question_cells((int)$cm->course, $rows, $cells, $coverage);
         // Every mapped cell says whether it introduces, practises or assesses the outcome.
         $modnames = [];
         foreach ($modules['modules'] as $index => $module) {
@@ -154,20 +180,31 @@ class generator {
         ];
     }
 
+    /**
+     * Save a finished generation into the activity.
+     *
+     * @param int $cmid
+     * @param array $result
+     * @return void
+     */
     public static function native_save_result(int $cmid, array $result): void {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/mod/learningmapping/classes/manifest_storage.php');
         $cm = get_coursemodule_from_id('learningmapping', $cmid, 0, false, MUST_EXIST);
         $instance = $DB->get_record('learningmapping', ['id' => $cm->instance], '*', MUST_EXIST);
         $saved = json_decode(\mod_learningmapping\manifest_storage::decompress($instance->mappingdata ?? '') ?? '', true);
-        if (!is_array($saved) || empty($saved['courseBuilderGenerated'])
+        if (
+            !is_array($saved) || empty($saved['courseBuilderGenerated'])
                 || count($saved['rows'] ?? []) !== (int)($result['rowcount'] ?? -1)
-                || count($saved['columns'] ?? []) !== (int)($result['columncount'] ?? -1)) {
+                || count($saved['columns'] ?? []) !== (int)($result['columncount'] ?? -1)
+        ) {
             throw new \moodle_exception('emptygeneratorresult', 'local_aicoursebuilder');
         }
     }
 
     /**
+     * The curriculum outcomes of a program as mapping rows.
+     *
      * @param int $programid
      * @param int $courseid limit to the outcomes of the unit that owns this course (0 for all)
      * @param bool $withelements add a row for each element above its performance criteria
@@ -235,6 +272,8 @@ class generator {
     }
 
     /**
+     * The course's lesson activities as mapping columns and scanned modules.
+     *
      * @param int $courseid
      * @param int $mappingcmid
      * @return array
@@ -247,7 +286,10 @@ class generator {
         // Without it the first activity column doubled as the outcome column, hiding the
         // outcome of any row mapped to that activity.
         $vet = $DB->get_field('learningmapping', 'framework', ['id' => (int)$DB->get_field(
-            'course_modules', 'instance', ['id' => $mappingcmid])]) === 'vet';
+            'course_modules',
+            'instance',
+            ['id' => $mappingcmid]
+        )]) === 'vet';
         $columns = [[
             'id' => 'col_elements',
             'title' => $vet ? 'Elements & Performance Criteria' : 'Learning outcomes',
@@ -257,8 +299,10 @@ class generator {
         ]];
         $modules = [];
         foreach ($modinfo->get_cms() as $cm) {
-            if (!empty($cm->deletioninprogress) || !$cm->visible || (int)$cm->id === $mappingcmid
-                    || in_array($cm->modname, ['courseinfo', 'learningmapping'], true)) {
+            if (
+                !empty($cm->deletioninprogress) || !$cm->visible || (int)$cm->id === $mappingcmid
+                    || in_array($cm->modname, ['courseinfo', 'learningmapping'], true)
+            ) {
                 continue;
             }
             // The course announcements forum teaches nothing, so it is not a mapping column.
@@ -305,14 +349,23 @@ class generator {
         $out = [];
         try {
             if ($modname === 'visuallearning') {
-                $pages = $DB->get_records('visuallearning_pages', ['visuallearningid' => $instance->id], 'pagenum ASC',
-                    'id, title, concepttext, outcometext');
+                $pages = $DB->get_records(
+                    'visuallearning_pages',
+                    ['visuallearningid' => $instance->id],
+                    'pagenum ASC',
+                    'id, title, concepttext, outcometext'
+                );
                 $out['pages'] = array_values(array_map(static function ($p) {
-                    return ['title' => trim((string)$p->title . ((string)$p->outcometext !== '' ? ' (' . $p->outcometext . ')' : ''))];
+                    $suffix = (string)$p->outcometext !== '' ? ' (' . $p->outcometext . ')' : '';
+                    return ['title' => trim((string)$p->title . $suffix)];
                 }, $pages));
             } else if ($modname === 'aiknowledgecheck') {
-                $qs = $DB->get_records('aiknowledgecheck_questions', ['aiknowledgecheckid' => $instance->id], 'questionnumber ASC, id ASC',
-                    'id, questiontext, mappingtopic, mappingcriteria');
+                $qs = $DB->get_records(
+                    'aiknowledgecheck_questions',
+                    ['aiknowledgecheckid' => $instance->id],
+                    'questionnumber ASC, id ASC',
+                    'id, questiontext, mappingtopic, mappingcriteria'
+                );
                 $out['questions'] = array_values(array_map(static function ($q) {
                     return ['question' => trim(strip_tags((string)$q->questiontext)), 'topic' => (string)($q->mappingtopic ?? ''),
                         'criteria' => (string)($q->mappingcriteria ?? '')];
@@ -321,7 +374,10 @@ class generator {
                 $acts = json_decode((string)$instance->activitiesjson, true);
                 if (is_array($acts)) {
                     $out['activities'] = array_values(array_map(static function ($a) {
-                        return ['type' => (string)($a['type'] ?? 'activity'), 'title' => (string)($a['title'] ?? $a['topic'] ?? 'Untitled')];
+                        return [
+                            'type' => (string)($a['type'] ?? 'activity'),
+                            'title' => (string)($a['title'] ?? $a['topic'] ?? 'Untitled'),
+                        ];
                     }, $acts));
                 }
             } else if ($modname === 'contentcreator' && !empty($instance->manifestjson)) {
@@ -365,9 +421,17 @@ class generator {
             }
         }
         $out = [];
-        foreach ($DB->get_records('local_aicoursebuilder_lesson', ['unitid' => $unit->id], 'lessonnumber ASC',
-                'id, lessonnumber, sectionid, outcomesjson') as $lesson) {
-            $sectionnum = $lesson->sectionid ? (int)$DB->get_field('course_sections', 'section', ['id' => $lesson->sectionid]) : (int)$lesson->lessonnumber;
+        foreach (
+            $DB->get_records(
+                'local_aicoursebuilder_lesson',
+                ['unitid' => $unit->id],
+                'lessonnumber ASC',
+                'id, lessonnumber, sectionid, outcomesjson'
+            ) as $lesson
+        ) {
+            $sectionnum = $lesson->sectionid
+                ? (int)$DB->get_field('course_sections', 'section', ['id' => $lesson->sectionid])
+                : (int)$lesson->lessonnumber;
             foreach (json_decode((string)$lesson->outcomesjson, true) ?: [] as $outcome) {
                 $text = trim(is_array($outcome) ? (string)($outcome['text'] ?? '') : (string)$outcome);
                 $text = $texts[$text] ?? $text;
@@ -377,6 +441,91 @@ class generator {
             }
         }
         return $out;
+    }
+
+    /**
+     * Knowledge Check cells list the questions that assess each criterion, from each question's own mapping.
+     * Questions with no mapping, or mapped to every criterion of the lesson, leave the cell as it is.
+     *
+     * @param int $courseid
+     * @param array $rows
+     * @param array $cells
+     * @param array $coverage
+     * @return void
+     */
+    private static function question_cells(int $courseid, array $rows, array &$cells, array &$coverage): void {
+        global $DB;
+        if (!$DB->get_manager()->table_exists('aiknowledgecheck_questions')) {
+            return;
+        }
+        $codes = [];
+        foreach ($rows as $row) {
+            if (empty($row['isElement']) && preg_match('/^(\d+(?:\.\d+)+)\s/', (string)$row['title'], $m)) {
+                $codes[$m[1]] = (string)$row['id'];
+            }
+        }
+        if (!$codes) {
+            return;
+        }
+        foreach (get_fast_modinfo($courseid)->get_instances_of('aiknowledgecheck') as $kc) {
+            $byrow = [];
+            $params = ['aiknowledgecheckid' => $kc->instance];
+            $fields = 'id, questionnumber, mappingcriteria';
+            $questions = $DB->get_records('aiknowledgecheck_questions', $params, 'questionnumber ASC', $fields);
+            foreach ($questions as $question) {
+                preg_match_all('/(?:^|;\s*)(\d+(?:\.\d+)+)\b/', (string)$question->mappingcriteria, $m);
+                foreach (array_unique($m[1]) as $code) {
+                    if (isset($codes[$code])) {
+                        $byrow[$codes[$code]][] = 'Q' . (int)$question->questionnumber;
+                    }
+                }
+            }
+            // Every question on every criterion says nothing more than the quiz as a whole.
+            $all = count($questions);
+            if (!$byrow || !array_filter($byrow, static fn($list) => count($list) < $all)) {
+                continue;
+            }
+            foreach ($byrow as $rowid => $list) {
+                $key = $rowid . '::cm_' . (int)$kc->id;
+                $cells[$key] = self::compact_code(implode(', ', $list));
+                $coverage[$key] = 'assessed';
+            }
+        }
+    }
+
+    /**
+     * Shortens a run of numbered codes to a range, so a cell reads "Q1-Q5, Q8" rather than "Q1, Q2, Q3, Q4, Q5, Q8".
+     *
+     * @param string $cell
+     * @return string
+     */
+    public static function compact_code(string $cell): string {
+        $parts = array_values(array_filter(array_map('trim', preg_split('/\s*[,;]\s*/', $cell)), 'strlen'));
+        $out = [];
+        $run = null;
+        $flush = static function () use (&$run, &$out): void {
+            if ($run !== null) {
+                $out[] = $run['from'] === $run['to'] ? $run['prefix'] . $run['from']
+                    : $run['prefix'] . $run['from'] . '-' . (str_ends_with($run['prefix'], ' ') ? '' : $run['prefix']) . $run['to'];
+                $run = null;
+            }
+        };
+        foreach ($parts as $part) {
+            if (!preg_match('/^([A-Za-z]+ ?)(\d+)$/', $part, $m)) {
+                $flush();
+                $out[] = $part;
+                continue;
+            }
+            $n = (int)$m[2];
+            if ($run !== null && $run['prefix'] === $m[1] && $n === $run['to'] + 1) {
+                $run['to'] = $n;
+                continue;
+            }
+            $flush();
+            $run = ['prefix' => $m[1], 'from' => $n, 'to' => $n];
+        }
+        $flush();
+        return implode(', ', $out);
     }
 
     /**
@@ -453,19 +602,44 @@ class generator {
         }
     }
 
+    /**
+     * Whether this plugin can build activities for AI Course Builder.
+     *
+     * @return bool
+     */
     public static function is_available(): bool {
         return class_exists('\local_aicoursebuilder\local\generator_runtime')
             && \local_aicoursebuilder\local\generator_runtime::component_available(self::COMPONENT);
     }
 
+    /**
+     * Credits one activity will use.
+     *
+     * @param array $brief
+     * @return int
+     */
     public static function estimate(array $brief): int {
         return \local_aicoursebuilder\local\generator_runtime::estimate(self::COMPONENT, $brief);
     }
 
+    /**
+     * Start generating one activity.
+     *
+     * @param int $cmid
+     * @param array $brief
+     * @return string
+     */
     public static function generate(int $cmid, array $brief): string {
         return \local_aicoursebuilder\local\generator_runtime::generate(self::COMPONENT, $cmid, $brief);
     }
 
+    /**
+     * Where a generation job is up to.
+     *
+     * @param int $cmid
+     * @param string $jobid
+     * @return array
+     */
     public static function status(int $cmid, string $jobid): array {
         return \local_aicoursebuilder\local\generator_runtime::status(self::COMPONENT, $cmid, $jobid);
     }

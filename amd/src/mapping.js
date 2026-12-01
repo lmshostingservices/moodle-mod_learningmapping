@@ -1,3 +1,15 @@
+/**
+ * Learning Mapping grid editor.
+ *
+ * @module     mod_learningmapping/mapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+// Older editor code kept as it is: these rules are switched off for this file only.
+/* eslint-disable max-len, block-scoped-var, camelcase, promise/catch-or-return, promise/always-return, no-redeclare,
+   no-unused-vars, complexity, no-empty, no-loop-func, max-depth, no-nested-ternary */
+
 define(['jquery'], function($) {
     return {
         init: function(mappingId, courseId, unitCode, savedDataStr, canManage, sesskey, framework, byok) {
@@ -30,10 +42,16 @@ define(['jquery'], function($) {
                 }
             });
 
+            /**
+             * Generate id.
+             */
             function generateId() {
                 return 'id_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
             }
 
+            /**
+             * Load saved data.
+             */
             function loadSavedData() {
                 try {
                     var saved = typeof savedDataStr === 'string' ? JSON.parse(savedDataStr) : savedDataStr;
@@ -53,7 +71,9 @@ define(['jquery'], function($) {
                             state.rows.forEach(function(r) {
                                 if (r.isElement && r.isShaded) {
                                     var t = (r.title || '').toLowerCase().trim();
-                                    if (t === 'assessment conditions') { acHeadingId = r.id; }
+                                    if (t === 'assessment conditions') {
+ acHeadingId = r.id;
+}
                                 }
                             });
                             if (acHeadingId) {
@@ -71,7 +91,9 @@ define(['jquery'], function($) {
                                     }
                                 });
                                 state.acData = acConditions;
-                                var removeIds = [acHeadingId].concat(acConditions.map(function(c) { return c.id; }));
+                                var removeIds = [acHeadingId].concat(acConditions.map(function(c) {
+ return c.id;
+}));
                                 state.rows = state.rows.filter(function(r) {
                                     return removeIds.indexOf(r.id) === -1;
                                 });
@@ -81,29 +103,53 @@ define(['jquery'], function($) {
                         }
                         return true;
                     }
-                } catch (e) { /* ignore */ }
+                } catch (e) { /* Ignore */ }
                 return false;
             }
 
+            /**
+             * Init default state.
+             */
             function initDefaultState() {
                 state.columns = JSON.parse(JSON.stringify(defaultColumns));
                 state.rows = [];
                 state.cells = {};
             }
 
+            /**
+             * Get cell key.
+             * @param {*} rowId The row id.
+             * @param {*} colId The col id.
+             */
             function getCellKey(rowId, colId) {
                 return rowId + '::' + colId;
             }
 
+            /**
+             * Get cell value.
+             * @param {*} rowId The row id.
+             * @param {*} colId The col id.
+             */
             function getCellValue(rowId, colId) {
                 return state.cells[getCellKey(rowId, colId)] || '';
             }
 
+            /**
+             * Set cell value.
+             * @param {*} rowId The row id.
+             * @param {*} colId The col id.
+             * @param {*} value The value.
+             */
             function setCellValue(rowId, colId, value) {
                 state.cells[getCellKey(rowId, colId)] = value;
                 state.dirty = true;
             }
 
+            /**
+             * Add row.
+             * @param {*} title The title.
+             * @param {*} parentId The parent id.
+             */
             function addRow(title, parentId) {
                 var row = {
                     id: generateId(),
@@ -127,6 +173,10 @@ define(['jquery'], function($) {
                 return row;
             }
 
+            /**
+             * Insert row below.
+             * @param {*} afterRowId The after row id.
+             */
             function insertRowBelow(afterRowId) {
                 var afterIdx = -1;
                 var afterRow = null;
@@ -137,7 +187,9 @@ define(['jquery'], function($) {
                         break;
                     }
                 }
-                if (afterIdx === -1) return null;
+                if (afterIdx === -1) {
+ return null;
+}
                 if (afterRow.isElement) {
                     var lastChildIdx = afterIdx;
                     for (var j = afterIdx + 1; j < state.rows.length; j++) {
@@ -169,10 +221,16 @@ define(['jquery'], function($) {
                 return row;
             }
 
+            /**
+             * Remove row.
+             * @param {*} rowId The row id.
+             */
             function removeRow(rowId) {
                 var childIds = [];
                 state.rows.forEach(function(r) {
-                    if (r.parentId === rowId) childIds.push(r.id);
+                    if (r.parentId === rowId) {
+ childIds.push(r.id);
+}
                 });
                 var removeIds = [rowId].concat(childIds);
                 state.rows = state.rows.filter(function(r) {
@@ -186,6 +244,11 @@ define(['jquery'], function($) {
                 state.dirty = true;
             }
 
+            /**
+             * Add column.
+             * @param {*} title The title.
+             * @param {*} group The group.
+             */
             function addColumn(title, group) {
                 var col = {
                     id: generateId(),
@@ -200,16 +263,30 @@ define(['jquery'], function($) {
                 return col;
             }
 
+            /**
+             * Remove column.
+             * @param {*} colId The col id.
+             */
             function removeColumn(colId) {
-                state.columns = state.columns.filter(function(c) { return c.id !== colId; });
+                state.columns = state.columns.filter(function(c) {
+ return c.id !== colId;
+});
                 state.rows.forEach(function(r) {
                     delete state.cells[getCellKey(r.id, colId)];
                 });
                 state.dirty = true;
             }
 
+            /**
+             * Parse unit data from paste.
+             * @param {*} text The text.
+             */
             function parseUnitDataFromPaste(text) {
-                var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+                var lines = text.split('\n').map(function(l) {
+ return l.trim();
+}).filter(function(l) {
+ return l.length > 0;
+});
                 var elements = [];
                 var currentElement = null;
 
@@ -266,9 +343,15 @@ define(['jquery'], function($) {
                     /^workplace or simulated/i
                 ];
 
+                /**
+                 * Should skip line.
+                 * @param {*} l The l.
+                 */
                 function shouldSkipLine(l) {
                     for (var i = 0; i < skipPatterns.length; i++) {
-                        if (skipPatterns[i].test(l)) return true;
+                        if (skipPatterns[i].test(l)) {
+ return true;
+}
                     }
                     return false;
                 }
@@ -313,8 +396,12 @@ define(['jquery'], function($) {
                         return;
                     }
 
-                    if (currentSection === null) return;
-                    if (shouldSkipLine(line)) return;
+                    if (currentSection === null) {
+ return;
+}
+                    if (shouldSkipLine(line)) {
+ return;
+}
 
                     if (currentSection === 'elements') {
                         var elementMatch = line.match(/^(?:Element\s+)?(\d+)\s*[-:.]\s*(.+)/i);
@@ -352,6 +439,11 @@ define(['jquery'], function($) {
                 return { elements: elements, sections: sections };
             }
 
+            /**
+             * Build rows from unit data.
+             * @param {*} elements The elements.
+             * @param {*} sections The sections.
+             */
             function buildRowsFromUnitData(elements, sections) {
                 state.rows = [];
                 elements.forEach(function(el) {
@@ -423,8 +515,14 @@ define(['jquery'], function($) {
                 state.dirty = true;
             }
 
+            /**
+             * Save.
+             * @param {*} callback The callback.
+             */
             function save(callback) {
-                if (state.saving) return;
+                if (state.saving) {
+ return;
+}
                 state.saving = true;
                 updateSaveButton();
 
@@ -454,7 +552,9 @@ define(['jquery'], function($) {
                             state.saving = false;
                             updateSaveButton();
                             showToast('Mapping saved successfully', 'success');
-                            if (callback) callback();
+                            if (callback) {
+ callback();
+}
                         } else {
                             state.saving = false;
                             updateSaveButton();
@@ -469,6 +569,11 @@ define(['jquery'], function($) {
                 });
             }
 
+            /**
+             * Scan course.
+             * @param {*} callback The callback.
+             * @param {*} errorCallback The error callback.
+             */
             function scanCourse(callback, errorCallback) {
                 $.ajax({
                     url: ajaxUrl,
@@ -477,51 +582,83 @@ define(['jquery'], function($) {
                     data: { action: 'scancourse', mappingid: mappingId, sesskey: sesskey },
                     success: function(resp) {
                         if (typeof resp === 'string') {
-                            try { resp = JSON.parse(resp); } catch(e) {
+                            try {
+ resp = JSON.parse(resp);
+} catch (e) {
                                 showToast('Invalid scan response from server', 'error');
-                                if (errorCallback) errorCallback();
+                                if (errorCallback) {
+ errorCallback();
+}
                                 return;
                             }
                         }
                         if (resp && resp.modules) {
                             state.courseModules = resp.modules;
-                            if (callback) callback(resp.modules);
+                            if (callback) {
+ callback(resp.modules);
+}
                         } else if (resp && resp.error) {
                             showToast(resp.error, 'error');
-                            if (errorCallback) errorCallback();
+                            if (errorCallback) {
+ errorCallback();
+}
                         } else {
                             showToast('Scan returned no data', 'error');
-                            if (errorCallback) errorCallback();
+                            if (errorCallback) {
+ errorCallback();
+}
                         }
                     },
                     error: function(xhr) {
                         var msg = 'Failed to scan course modules';
                         try {
                             var r = JSON.parse(xhr.responseText);
-                            if (r && r.error) msg = r.error;
-                        } catch(e) {
-                            if (xhr.status === 403) msg = 'Access denied  -  you may need to log in again';
-                            else if (xhr.status === 0) msg = 'Network error  -  check your connection';
-                            else msg = 'Scan failed (HTTP ' + xhr.status + ')';
+                            if (r && r.error) {
+ msg = r.error;
+}
+                        } catch (e) {
+                            if (xhr.status === 403) {
+ msg = 'Access denied  -  you may need to log in again';
+} else if (xhr.status === 0) {
+ msg = 'Network error  -  check your connection';
+} else {
+ msg = 'Scan failed (HTTP ' + xhr.status + ')';
+}
                         }
                         showToast(msg, 'error');
-                        if (errorCallback) errorCallback();
+                        if (errorCallback) {
+ errorCallback();
+}
                     }
                 });
             }
 
+            /**
+             * Show toast.
+             * @param {*} message The message.
+             * @param {*} type The type.
+             */
             function showToast(message, type) {
                 var toast = document.createElement('div');
                 toast.className = 'lm-toast lm-toast-' + (type || 'info');
                 toast.textContent = message;
                 document.body.appendChild(toast);
-                setTimeout(function() { toast.classList.add('lm-toast-show'); }, 10);
+                setTimeout(function() {
+ toast.classList.add('lm-toast-show');
+}, 10);
                 setTimeout(function() {
                     toast.classList.remove('lm-toast-show');
-                    setTimeout(function() { toast.remove(); }, 300);
+                    setTimeout(function() {
+ toast.remove();
+}, 300);
                 }, 3000);
             }
 
+            /**
+             * Show confirm.
+             * @param {*} message The message.
+             * @param {*} opts The opts.
+             */
             function showConfirm(message, opts) {
                 opts = opts || {};
                 var title = opts.title || 'Confirm';
@@ -558,31 +695,54 @@ define(['jquery'], function($) {
                         '</div>';
 
                     document.body.appendChild(overlay);
-                    setTimeout(function() { overlay.classList.add('lm-modal-show'); }, 10);
+                    setTimeout(function() {
+ overlay.classList.add('lm-modal-show');
+}, 10);
 
+                    /**
+                     * Close.
+                     * @param {*} result The result.
+                     */
                     function close(result) {
                         overlay.classList.remove('lm-modal-show');
-                        setTimeout(function() { overlay.remove(); }, 200);
+                        setTimeout(function() {
+ overlay.remove();
+}, 200);
                         resolve(result);
                     }
 
-                    $(overlay).on('click', '.lm-modal-close, .lm-confirm-cancel-btn', function() { close(false); });
-                    $(overlay).on('click', '.lm-confirm-ok-btn', function() { close(true); });
+                    $(overlay).on('click', '.lm-modal-close, .lm-confirm-cancel-btn', function() {
+ close(false);
+});
+                    $(overlay).on('click', '.lm-confirm-ok-btn', function() {
+ close(true);
+});
                     $(overlay).on('click', function(e) {
-                        if (e.target === overlay) close(false);
+                        if (e.target === overlay) {
+ close(false);
+}
                     });
                     overlay.addEventListener('keydown', function(e) {
-                        if (e.key === 'Escape') close(false);
-                        if (e.key === 'Enter') close(true);
+                        if (e.key === 'Escape') {
+ close(false);
+}
+                        if (e.key === 'Enter') {
+ close(true);
+}
                     });
                     overlay.setAttribute('tabindex', '-1');
                     overlay.focus();
                 });
             }
 
+            /**
+             * Update save button.
+             */
             function updateSaveButton() {
                 var btn = document.getElementById('lm-save-btn');
-                if (!btn) return;
+                if (!btn) {
+ return;
+}
                 if (state.saving) {
                     btn.textContent = 'Saving...';
                     btn.disabled = true;
@@ -597,12 +757,20 @@ define(['jquery'], function($) {
                 }
             }
 
+            /**
+             * Escape html.
+             * @param {*} str The str.
+             */
             function escapeHtml(str) {
                 var div = document.createElement('div');
                 div.appendChild(document.createTextNode(str || ''));
                 return div.innerHTML;
             }
 
+            /**
+             * Get group label.
+             * @param {*} group The group.
+             */
             function getGroupLabel(group) {
                 switch (group) {
                     case 'unit': return isVetFramework ? 'Unit of Competency' : 'Curriculum outcomes';
@@ -613,6 +781,10 @@ define(['jquery'], function($) {
                 }
             }
 
+            /**
+             * Get group color.
+             * @param {*} group The group.
+             */
             function getGroupColor(group) {
                 switch (group) {
                     case 'unit': return '#6366f1';
@@ -623,6 +795,9 @@ define(['jquery'], function($) {
                 }
             }
 
+            /**
+             * Build col groups.
+             */
             function buildColGroups() {
                 var groups = [];
                 var currentGroup = null;
@@ -637,9 +812,14 @@ define(['jquery'], function($) {
                 return groups;
             }
 
+            /**
+             * Render table.
+             */
             function renderTable() {
                 var container = document.getElementById('lm-table-wrap');
-                if (!container) return;
+                if (!container) {
+ return;
+}
 
                 var colGroups = buildColGroups();
 
@@ -704,7 +884,9 @@ define(['jquery'], function($) {
                     rowNum++;
                     var isElement = row.isElement;
                     var rowClass = isElement ? 'lm-element-row' : 'lm-pc-row';
-                    if (row.isShaded) rowClass += ' lm-shaded-row';
+                    if (row.isShaded) {
+ rowClass += ' lm-shaded-row';
+}
 
                     html += '<tr class="' + rowClass + '" data-row-id="' + row.id + '">';
                     html += '<td class="lm-rownum">' + rowNum + '</td>';
@@ -713,7 +895,9 @@ define(['jquery'], function($) {
                         var cellVal = getCellValue(row.id, col.id);
                         var isFirstCol = colIdx === 0;
                         var cellClass = 'lm-cell';
-                        if (isFirstCol) cellClass += isElement ? ' lm-cell-element' : ' lm-cell-pc';
+                        if (isFirstCol) {
+ cellClass += isElement ? ' lm-cell-element' : ' lm-cell-pc';
+}
 
                         if (isFirstCol && !cellVal) {
                             cellVal = row.title || '';
@@ -780,9 +964,14 @@ define(['jquery'], function($) {
                 bindTableEvents();
             }
 
+            /**
+             * Bind table events.
+             */
             function bindTableEvents() {
                 var table = document.getElementById('lm-mapping-table');
-                if (!table) return;
+                if (!table) {
+ return;
+}
 
                 $(table).on('blur', '.lm-cell-edit', function() {
                     var el = this;
@@ -831,7 +1020,9 @@ define(['jquery'], function($) {
                         renderTable();
                         updateSaveButton();
                         var newCell = $(table).find('.lm-cell-edit[data-row-id="' + newRow.id + '"]').first();
-                        if (newCell.length) newCell.focus();
+                        if (newCell.length) {
+ newCell.focus();
+}
                     }
                 });
 
@@ -864,14 +1055,18 @@ define(['jquery'], function($) {
                     var lastRow = $(table).find('tbody tr:last');
                     if (lastRow.length) {
                         var firstCell = lastRow.find('.lm-cell-edit').first();
-                        if (firstCell.length) firstCell.focus();
+                        if (firstCell.length) {
+ firstCell.focus();
+}
                     }
                 });
 
                 $(table).on('click', '.lm-add-generic-row-btn', function() {
                     var lastElement = null;
                     for (var i = state.rows.length - 1; i >= 0; i--) {
-                        if (state.rows[i].isElement) { lastElement = state.rows[i]; break; }
+                        if (state.rows[i].isElement) {
+ lastElement = state.rows[i]; break;
+}
                     }
                     if (lastElement) {
                         addRow('', lastElement.id);
@@ -888,8 +1083,12 @@ define(['jquery'], function($) {
 
                 $(table).on('click', '.lm-col-remove-btn', function() {
                     var colId = this.getAttribute('data-col-id');
-                    var col = state.columns.find(function(c) { return c.id === colId; });
-                    if (!col) return;
+                    var col = state.columns.find(function(c) {
+ return c.id === colId;
+});
+                    if (!col) {
+ return;
+}
                     if (state.columns.length <= 1) {
                         showToast('Cannot remove the last column', 'error');
                         return;
@@ -908,6 +1107,9 @@ define(['jquery'], function($) {
                 });
             }
 
+            /**
+             * Show add column dialog.
+             */
             function showAddColumnDialog() {
                 var overlay = document.createElement('div');
                 overlay.className = 'lm-modal-overlay';
@@ -934,19 +1136,28 @@ define(['jquery'], function($) {
                     '</div>';
 
                 document.body.appendChild(overlay);
-                setTimeout(function() { overlay.classList.add('lm-modal-show'); }, 10);
+                setTimeout(function() {
+ overlay.classList.add('lm-modal-show');
+}, 10);
 
                 var titleInput = document.getElementById('lm-new-col-title');
                 titleInput.focus();
 
+                /**
+                 * Close.
+                 */
                 function close() {
                     overlay.classList.remove('lm-modal-show');
-                    setTimeout(function() { overlay.remove(); }, 200);
+                    setTimeout(function() {
+ overlay.remove();
+}, 200);
                 }
 
                 $(overlay).on('click', '.lm-modal-close, .lm-modal-cancel', close);
                 $(overlay).on('click', function(e) {
-                    if (e.target === overlay) close();
+                    if (e.target === overlay) {
+ close();
+}
                 });
 
                 $('#lm-confirm-add-col').on('click', function() {
@@ -972,17 +1183,24 @@ define(['jquery'], function($) {
                 });
             }
 
+            /**
+             * Export c s v.
+             */
             function exportCSV() {
                 var rows = [];
                 var headerRow = ['#'];
-                state.columns.forEach(function(col) { headerRow.push(col.title); });
+                state.columns.forEach(function(col) {
+ headerRow.push(col.title);
+});
                 rows.push(headerRow);
 
                 state.rows.forEach(function(row, idx) {
                     var r = [idx + 1];
                     state.columns.forEach(function(col, colIdx) {
                         var val = getCellValue(row.id, col.id);
-                        if (colIdx === 0 && !val) val = row.title || '';
+                        if (colIdx === 0 && !val) {
+ val = row.title || '';
+}
                         r.push(val);
                     });
                     rows.push(r);
@@ -1024,6 +1242,9 @@ define(['jquery'], function($) {
                 showToast('CSV exported', 'success');
             }
 
+            /**
+             * Export print pdf.
+             */
             function exportPrintPdf() {
                 var colGroups = buildColGroups();
                 var printHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">';
@@ -1043,7 +1264,9 @@ define(['jquery'], function($) {
                 printHtml += '@media print{body{margin:10px;}@page{size:landscape;margin:10mm;}}';
                 printHtml += '</style></head><body>';
                 printHtml += '<h1>AI Mapping</h1>';
-                if (state.unitCode) printHtml += '<h2>' + escapeHtml(state.unitCode) + '</h2>';
+                if (state.unitCode) {
+ printHtml += '<h2>' + escapeHtml(state.unitCode) + '</h2>';
+}
                 printHtml += '<table>';
 
                 printHtml += '<tr>';
@@ -1060,12 +1283,16 @@ define(['jquery'], function($) {
 
                 state.rows.forEach(function(row, idx) {
                     var cls = row.isElement ? 'element-row' : 'pc-row';
-                    if (row.isShaded) cls += ' shaded-row';
+                    if (row.isShaded) {
+ cls += ' shaded-row';
+}
                     printHtml += '<tr class="' + cls + '">';
                     printHtml += '<td>' + (idx + 1) + '</td>';
                     state.columns.forEach(function(col, ci) {
                         var val = getCellValue(row.id, col.id);
-                        if (ci === 0 && !val) val = row.title || '';
+                        if (ci === 0 && !val) {
+ val = row.title || '';
+}
                         printHtml += '<td>' + escapeHtml(val) + '</td>';
                     });
                     printHtml += '</tr>';
@@ -1103,13 +1330,20 @@ define(['jquery'], function($) {
                 if (win) {
                     win.document.write(printHtml);
                     win.document.close();
-                    setTimeout(function() { win.print(); }, 400);
+                    setTimeout(function() {
+ win.print();
+}, 400);
                 }
             }
 
+            /**
+             * Render a c table.
+             */
             function renderACTable() {
                 var container = document.getElementById('lm-ac-wrap');
-                if (!container) return;
+                if (!container) {
+ return;
+}
                 // Assessment conditions are a VET (training package) concept; other frameworks don't have them.
                 if (!isVetFramework && !(state.acData && state.acData.length)) {
                     container.innerHTML = '';
@@ -1119,12 +1353,18 @@ define(['jquery'], function($) {
                 var addIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
                 var removeIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
-                var metCount = 0, partialCount = 0, notMetCount = 0;
+                var metCount = 0,
+partialCount = 0,
+notMetCount = 0;
                 if (state.acData) {
                     state.acData.forEach(function(ac) {
-                        if (ac.status === 'met') metCount++;
-                        else if (ac.status === 'partial') partialCount++;
-                        else if (ac.status === 'not_met') notMetCount++;
+                        if (ac.status === 'met') {
+ metCount++;
+} else if (ac.status === 'partial') {
+ partialCount++;
+} else if (ac.status === 'not_met') {
+ notMetCount++;
+}
                     });
                 }
                 var acCount = state.acData ? state.acData.length : 0;
@@ -1176,16 +1416,22 @@ define(['jquery'], function($) {
                     html += '<th class="lm-ac-th lm-ac-th-evidence">Evidence / Resources</th>';
                     html += '<th class="lm-ac-th lm-ac-th-status">Compliance Status</th>';
                     html += '<th class="lm-ac-th lm-ac-th-notes">Notes</th>';
-                    if (canManage) { html += '<th class="lm-ac-th lm-ac-th-actions"></th>'; }
+                    if (canManage) {
+ html += '<th class="lm-ac-th lm-ac-th-actions"></th>';
+}
                     html += '</tr>';
                     html += '</thead>';
                     html += '<tbody>';
 
                     state.acData.forEach(function(ac, idx) {
                         var statusClass = '';
-                        if (ac.status === 'met') statusClass = 'lm-ac-row-met';
-                        else if (ac.status === 'partial') statusClass = 'lm-ac-row-partial';
-                        else if (ac.status === 'not_met') statusClass = 'lm-ac-row-notmet';
+                        if (ac.status === 'met') {
+ statusClass = 'lm-ac-row-met';
+} else if (ac.status === 'partial') {
+ statusClass = 'lm-ac-row-partial';
+} else if (ac.status === 'not_met') {
+ statusClass = 'lm-ac-row-notmet';
+}
 
                         html += '<tr class="lm-ac-row ' + statusClass + '" data-ac-id="' + ac.id + '">';
                         html += '<td class="lm-ac-td lm-ac-td-num">' + (idx + 1) + '</td>';
@@ -1238,9 +1484,14 @@ define(['jquery'], function($) {
                 bindACTableEvents();
             }
 
+            /**
+             * Bind a c table events.
+             */
             function bindACTableEvents() {
                 var wrap = document.getElementById('lm-ac-wrap');
-                if (!wrap) return;
+                if (!wrap) {
+ return;
+}
 
                 $(wrap).on('blur', '.lm-ac-cell-edit', function() {
                     var el = this;
@@ -1274,7 +1525,9 @@ define(['jquery'], function($) {
                 });
 
                 $(wrap).on('click', '.lm-ac-add-btn', function() {
-                    if (!state.acData) state.acData = [];
+                    if (!state.acData) {
+ state.acData = [];
+}
                     state.acData.push({
                         id: generateId(),
                         text: '',
@@ -1296,7 +1549,9 @@ define(['jquery'], function($) {
 
                 $(wrap).on('click', '.lm-ac-remove-btn', function() {
                     var acId = this.getAttribute('data-ac-id');
-                    state.acData = state.acData.filter(function(ac) { return ac.id !== acId; });
+                    state.acData = state.acData.filter(function(ac) {
+ return ac.id !== acId;
+});
                     state.dirty = true;
                     renderACTable();
                     updateStats();
@@ -1310,16 +1565,32 @@ define(['jquery'], function($) {
 
                     var modules = lastScannedModules || [];
                     var payload = {
-                        acData: state.acData.map(function(ac) { return { id: ac.id, text: ac.text || '' }; }),
+                        acData: state.acData.map(function(ac) {
+ return { id: ac.id, text: ac.text || '' };
+}),
                         scannedModules: modules.map(function(m) {
                             var mod = { modname: m.modname, name: m.name, topics: m.topics || [], questions: m.questions || [], activities: m.activities || [] };
-                            if (m.description) mod.description = m.description;
-                            if (m.sectionName) mod.sectionName = m.sectionName;
-                            if (m.scenario) mod.scenario = m.scenario;
-                            if (m.skills) mod.skills = m.skills;
-                            if (m.workplaceForms) mod.workplaceForms = m.workplaceForms;
-                            if (m.submissionPlugins) mod.submissionPlugins = m.submissionPlugins;
-                            if (m.submissionInstructions) mod.submissionInstructions = m.submissionInstructions;
+                            if (m.description) {
+ mod.description = m.description;
+}
+                            if (m.sectionName) {
+ mod.sectionName = m.sectionName;
+}
+                            if (m.scenario) {
+ mod.scenario = m.scenario;
+}
+                            if (m.skills) {
+ mod.skills = m.skills;
+}
+                            if (m.workplaceForms) {
+ mod.workplaceForms = m.workplaceForms;
+}
+                            if (m.submissionPlugins) {
+ mod.submissionPlugins = m.submissionPlugins;
+}
+                            if (m.submissionInstructions) {
+ mod.submissionInstructions = m.submissionInstructions;
+}
                             return mod;
                         }),
                         unitCode: state.unitCode || ''
@@ -1341,9 +1612,15 @@ define(['jquery'], function($) {
                                 resp.results.forEach(function(r) {
                                     for (var i = 0; i < state.acData.length; i++) {
                                         if (state.acData[i].id === r.id) {
-                                            if (r.addressed) state.acData[i].addressed = r.addressed;
-                                            if (r.evidence) state.acData[i].evidence = r.evidence;
-                                            if (r.status) state.acData[i].status = r.status;
+                                            if (r.addressed) {
+ state.acData[i].addressed = r.addressed;
+}
+                                            if (r.evidence) {
+ state.acData[i].evidence = r.evidence;
+}
+                                            if (r.status) {
+ state.acData[i].status = r.status;
+}
                                             break;
                                         }
                                     }
@@ -1359,11 +1636,17 @@ define(['jquery'], function($) {
                             var msg = 'AI analysis failed';
                             try {
                                 var r = JSON.parse(xhr.responseText);
-                                if (r && r.error) msg = r.error;
-                            } catch(e) {
-                                if (xhr.status === 402) msg = 'Not enough credits for AI analysis (30 credits required)';
-                                else if (xhr.status === 401) msg = 'Invalid API credentials  -  check Site Admin configuration';
-                                else if (xhr.status === 0) msg = 'Network error  -  check your connection';
+                                if (r && r.error) {
+ msg = r.error;
+}
+                            } catch (e) {
+                                if (xhr.status === 402) {
+ msg = 'Not enough credits for AI analysis (30 credits required)';
+} else if (xhr.status === 401) {
+ msg = 'Invalid API credentials  -  check Site Admin configuration';
+} else if (xhr.status === 0) {
+ msg = 'Network error  -  check your connection';
+}
                             }
                             showToast(msg, 'error');
                             renderACTable();
@@ -1379,9 +1662,14 @@ define(['jquery'], function($) {
                 });
             }
 
+            /**
+             * Render app.
+             */
             function renderApp() {
                 var app = document.getElementById('lm-app');
-                if (!app) return;
+                if (!app) {
+ return;
+}
 
                 var html = '';
                 var scanIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
@@ -1513,9 +1801,14 @@ define(['jquery'], function($) {
                 bindAppEvents();
             }
 
+            /**
+             * Render stats.
+             */
             function renderStats() {
                 if (!isVetFramework) {
-                    var outcomeRows = state.rows.filter(function(row) { return !row.isShaded; });
+                    var outcomeRows = state.rows.filter(function(row) {
+ return !row.isShaded;
+});
                     var coveredRows = outcomeRows.filter(function(row) {
                         return state.columns.some(function(column) {
                             return column.id !== 'col_elements' && !!getCellValue(row.id, column.id);
@@ -1524,15 +1817,19 @@ define(['jquery'], function($) {
                     var html = '';
                     html += '<div class="lm-stat"><span class="lm-stat-value">' + outcomeRows.length + '</span><span class="lm-stat-label">Outcomes</span></div>';
                     html += '<div class="lm-stat"><span class="lm-stat-value">' + coveredRows + '</span><span class="lm-stat-label">Outcomes mapped</span></div>';
-                    html += '<div class="lm-stat"><span class="lm-stat-value">' + state.columns.filter(function(c) { return c.group !== 'unit'; }).length + '</span><span class="lm-stat-label">Activity columns</span></div>';
+                    html += '<div class="lm-stat"><span class="lm-stat-value">' + state.columns.filter(function(c) {
+ return c.group !== 'unit';
+}).length + '</span><span class="lm-stat-label">Activity columns</span></div>';
                     return html;
                 }
                 /* Build a row-id  ->  row lookup so we can check each PC's parent. */
                 var rowMap = {};
-                state.rows.forEach(function(r) { rowMap[r.id] = r; });
+                state.rows.forEach(function(r) {
+ rowMap[r.id] = r;
+});
 
                 /*
-                 * elementCount: only real element rows.
+                 * ElementCount: only real element rows.
                  * Section-header rows (KE / PE / FS / AC) are isElement:true BUT
                  * also isShaded:true  -  exclude them so they don't inflate the count.
                  */
@@ -1541,13 +1838,15 @@ define(['jquery'], function($) {
                 }).length;
 
                 /*
-                 * pcCount: only rows whose parent is a real (non-shaded) element row.
+                 * PcCount: only rows whose parent is a real (non-shaded) element row.
                  * Without this guard, every KE / PE / FS item row (isElement:false)
                  * was being counted as a Performance Criterion, inflating pcCount
                  * by keCount + peCount + fsCount.
                  */
                 var pcCount = state.rows.filter(function(r) {
-                    if (r.isElement) { return false; }
+                    if (r.isElement) {
+ return false;
+}
                     var parent = rowMap[r.parentId];
                     return parent && parent.isElement && !parent.isShaded;
                 }).length;
@@ -1567,10 +1866,15 @@ define(['jquery'], function($) {
                 state.rows.forEach(function(r) {
                     if (r.isElement && r.isShaded) {
                         var t = (r.title || '').toLowerCase().trim();
-                        if (keTitles.indexOf(t) !== -1) { sectionHeadingIds[r.id] = 'ke'; }
-                        else if (peTitles.indexOf(t) !== -1) { sectionHeadingIds[r.id] = 'pe'; }
-                        else if (fsTitles.indexOf(t) !== -1) { sectionHeadingIds[r.id] = 'fs'; }
-                        else if (acTitles.indexOf(t) !== -1) { sectionHeadingIds[r.id] = 'ac'; }
+                        if (keTitles.indexOf(t) !== -1) {
+ sectionHeadingIds[r.id] = 'ke';
+} else if (peTitles.indexOf(t) !== -1) {
+ sectionHeadingIds[r.id] = 'pe';
+} else if (fsTitles.indexOf(t) !== -1) {
+ sectionHeadingIds[r.id] = 'fs';
+} else if (acTitles.indexOf(t) !== -1) {
+ sectionHeadingIds[r.id] = 'ac';
+}
                     }
                 });
                 state.rows.forEach(function(r) {
@@ -1593,8 +1897,12 @@ define(['jquery'], function($) {
                 state.rows.forEach(function(r) {
                     state.columns.forEach(function(c) {
                         var val = getCellValue(r.id, c.id);
-                        if (!val && c.id === firstColId) val = r.title || '';
-                        if (val) filledCells++;
+                        if (!val && c.id === firstColId) {
+ val = r.title || '';
+}
+                        if (val) {
+ filledCells++;
+}
                     });
                 });
                 var completionPct = totalCells > 0 ? Math.round((filledCells / totalCells) * 100) : 0;
@@ -1621,7 +1929,9 @@ define(['jquery'], function($) {
                 html += '<span class="lm-stat-label">Foundation Skills</span>';
                 html += '</div>';
                 var acCount = state.acData ? state.acData.length : 0;
-                var acMet = state.acData ? state.acData.filter(function(a) { return a.status === 'met'; }).length : 0;
+                var acMet = state.acData ? state.acData.filter(function(a) {
+ return a.status === 'met';
+}).length : 0;
 
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + state.columns.length + '</span>';
@@ -1640,14 +1950,24 @@ define(['jquery'], function($) {
                 return html;
             }
 
+            /**
+             * Update stats.
+             */
             function updateStats() {
                 var bar = document.getElementById('lm-stats-bar');
-                if (bar) bar.innerHTML = renderStats();
+                if (bar) {
+ bar.innerHTML = renderStats();
+}
             }
 
+            /**
+             * Bind app events.
+             */
             function bindAppEvents() {
                 $('#lm-save-btn').on('click', function() {
-                    save(function() { updateStats(); });
+                    save(function() {
+ updateStats();
+});
                 });
 
                 $('#lm-csv-btn').on('click', exportCSV);
@@ -1676,7 +1996,9 @@ define(['jquery'], function($) {
                             btn.disabled = false;
                             btn.innerHTML = origHtml;
                             if (typeof resp === 'string') {
-                                try { resp = JSON.parse(resp); } catch(e) {
+                                try {
+ resp = JSON.parse(resp);
+} catch (e) {
                                     showToast('Invalid response from server', 'error');
                                     return;
                                 }
@@ -1686,7 +2008,9 @@ define(['jquery'], function($) {
                                 state.unitCode = resp.code || code;
                                 var summ = resp.summary || {};
                                 var fetchMsg = 'Fetched ' + (resp.code || code) + ': ' + (summ.elements || 0) + ' elements, ' + (summ.pcs || 0) + ' PCs, ' + (summ.ke || 0) + ' KE, ' + (summ.pe || 0) + ' PE, ' + (summ.fs || 0) + ' FS';
-                                if (summ.ac) fetchMsg += ', ' + summ.ac + ' AC';
+                                if (summ.ac) {
+ fetchMsg += ', ' + summ.ac + ' AC';
+}
                                 showToast(fetchMsg, 'success');
                                 var parsed = parseUnitDataFromPaste(resp.tgaText);
                                 if (parsed.elements.length > 0) {
@@ -1694,12 +2018,22 @@ define(['jquery'], function($) {
                                     var doAutoParse = function() {
                                         buildRowsFromUnitData(parsed.elements, parsed.sections);
                                         var sectionMsg = [];
-                                        if (parsed.sections.ke.length) sectionMsg.push(parsed.sections.ke.length + ' KE');
-                                        if (parsed.sections.pe.length) sectionMsg.push(parsed.sections.pe.length + ' PE');
-                                        if (parsed.sections.fs.length) sectionMsg.push(parsed.sections.fs.length + ' FS');
-                                        if (parsed.sections.ac && parsed.sections.ac.length) sectionMsg.push(parsed.sections.ac.length + ' AC');
+                                        if (parsed.sections.ke.length) {
+ sectionMsg.push(parsed.sections.ke.length + ' KE');
+}
+                                        if (parsed.sections.pe.length) {
+ sectionMsg.push(parsed.sections.pe.length + ' PE');
+}
+                                        if (parsed.sections.fs.length) {
+ sectionMsg.push(parsed.sections.fs.length + ' FS');
+}
+                                        if (parsed.sections.ac && parsed.sections.ac.length) {
+ sectionMsg.push(parsed.sections.ac.length + ' AC');
+}
                                         var msg = parsed.elements.length + ' elements parsed';
-                                        if (sectionMsg.length) msg += ' + ' + sectionMsg.join(', ');
+                                        if (sectionMsg.length) {
+ msg += ' + ' + sectionMsg.join(', ');
+}
                                         showToast(msg, 'success');
                                         renderApp();
                                         renderTable();
@@ -1712,7 +2046,9 @@ define(['jquery'], function($) {
                                             confirmText: 'Replace',
                                             type: 'warning'
                                         }).then(function(ok) {
-                                            if (ok) doAutoParse();
+                                            if (ok) {
+ doAutoParse();
+}
                                         });
                                     } else {
                                         doAutoParse();
@@ -1730,8 +2066,10 @@ define(['jquery'], function($) {
                             var msg = 'Failed to fetch from TGA';
                             try {
                                 var r = JSON.parse(xhr.responseText);
-                                if (r && r.error) msg = r.error;
-                            } catch(e) {}
+                                if (r && r.error) {
+ msg = r.error;
+}
+                            } catch (e) {}
                             showToast(msg, 'error');
                         }
                     });
@@ -1753,7 +2091,9 @@ define(['jquery'], function($) {
                     if (!isVetFramework) {
                         var outcomes = text.split(/\r?\n/).map(function(line) {
                             return line.replace(/^\s*(?:[-*•]|\d+(?:\.\d+)*[.)]?)\s*/, '').trim();
-                        }).filter(function(line) { return line.length > 0; }).slice(0, 250);
+                        }).filter(function(line) {
+ return line.length > 0;
+}).slice(0, 250);
                         if (!outcomes.length) {
                             showToast('Could not find any curriculum outcomes. Put one outcome on each line.', 'error');
                             return;
@@ -1778,7 +2118,11 @@ define(['jquery'], function($) {
                                 title: 'Replace Existing Rows?',
                                 confirmText: 'Replace',
                                 type: 'warning'
-                            }).then(function(ok) { if (ok) buildOutcomeRows(); });
+                            }).then(function(ok) {
+ if (ok) {
+ buildOutcomeRows();
+}
+});
                         } else {
                             buildOutcomeRows();
                         }
@@ -1793,12 +2137,22 @@ define(['jquery'], function($) {
                     var doParse = function() {
                         buildRowsFromUnitData(parsed.elements, parsed.sections);
                         var sectionMsg = [];
-                        if (parsed.sections.ke.length) sectionMsg.push(parsed.sections.ke.length + ' KE');
-                        if (parsed.sections.pe.length) sectionMsg.push(parsed.sections.pe.length + ' PE');
-                        if (parsed.sections.fs.length) sectionMsg.push(parsed.sections.fs.length + ' FS');
-                        if (parsed.sections.ac && parsed.sections.ac.length) sectionMsg.push(parsed.sections.ac.length + ' AC');
+                        if (parsed.sections.ke.length) {
+ sectionMsg.push(parsed.sections.ke.length + ' KE');
+}
+                        if (parsed.sections.pe.length) {
+ sectionMsg.push(parsed.sections.pe.length + ' PE');
+}
+                        if (parsed.sections.fs.length) {
+ sectionMsg.push(parsed.sections.fs.length + ' FS');
+}
+                        if (parsed.sections.ac && parsed.sections.ac.length) {
+ sectionMsg.push(parsed.sections.ac.length + ' AC');
+}
                         var msg = parsed.elements.length + ' elements parsed';
-                        if (sectionMsg.length) msg += ' + ' + sectionMsg.join(', ');
+                        if (sectionMsg.length) {
+ msg += ' + ' + sectionMsg.join(', ');
+}
                         showToast(msg, 'success');
                         renderTable();
                         renderACTable();
@@ -1810,7 +2164,11 @@ define(['jquery'], function($) {
                             title: 'Replace Existing Rows?',
                             confirmText: 'Replace',
                             type: 'warning'
-                        }).then(function(ok) { if (ok) doParse(); });
+                        }).then(function(ok) {
+ if (ok) {
+ doParse();
+}
+});
                     } else {
                         doParse();
                     }
@@ -1821,6 +2179,9 @@ define(['jquery'], function($) {
                     var scanIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
                     btn.disabled = true;
                     btn.textContent = 'Scanning...';
+                    /**
+                     * Reset btn.
+                     */
                     function resetBtn() {
                         btn.disabled = false;
                         btn.innerHTML = scanIcon + ' Scan Course';
@@ -1839,11 +2200,18 @@ define(['jquery'], function($) {
                     }
                     var aiIcon = btn.innerHTML.substring(0, btn.innerHTML.indexOf('</svg>') + 6);
 
+                    /**
+                     * Reset btn.
+                     */
                     function resetBtn() {
                         btn.disabled = false;
                         btn.innerHTML = aiIcon + ' AI Analyse';
                     }
 
+                    /**
+                     * Do analyse.
+                     * @param {*} modules The modules.
+                     */
                     function doAnalyse(modules) {
                         // Sync columns BEFORE sending to AI  -  add new, remove deleted-activity columns.
                         // v1.0.46 FIX-LM-SELECT: Only send checkmarked activities to AI, but sync
@@ -1885,6 +2253,9 @@ define(['jquery'], function($) {
                         });
                     }
 
+                    /**
+                     * Start analysis.
+                     */
                     function startAnalysis() {
                         btn.disabled = true;
                         btn.innerHTML = '<span class="lm-spinner"></span> Analysing...';
@@ -1929,13 +2300,21 @@ define(['jquery'], function($) {
                                     title: 'Run AI Analysis',
                                     confirmText: 'Analyse',
                                     type: 'default'
-                                }).then(function(ok) { if (ok) startAnalysis(); });
+                                }).then(function(ok) {
+ if (ok) {
+ startAnalysis();
+}
+});
                             } else {
                                 showConfirm('AI Analyse will cost 100 credits ($10.00 AUD).\n\nCould not check your balance (' + (resp.error || 'unknown error') + ').\n\nProceed anyway?', {
                                     title: 'Run AI Analysis',
                                     confirmText: 'Proceed',
                                     type: 'warning'
-                                }).then(function(ok) { if (ok) startAnalysis(); });
+                                }).then(function(ok) {
+ if (ok) {
+ startAnalysis();
+}
+});
                             }
                         },
                         error: function() {
@@ -1944,12 +2323,22 @@ define(['jquery'], function($) {
                                 title: 'Run AI Analysis',
                                 confirmText: 'Proceed',
                                 type: 'warning'
-                            }).then(function(ok) { if (ok) startAnalysis(); });
+                            }).then(function(ok) {
+ if (ok) {
+ startAnalysis();
+}
+});
                         }
                     });
                 });
             }
 
+            /**
+             * Analyze with a i.
+             * @param {*} modules The modules.
+             * @param {*} successCallback The success callback.
+             * @param {*} errorCallback The error callback.
+             */
             function analyzeWithAI(modules, successCallback, errorCallback) {
                 var payload = {
                     rows: state.rows.map(function(r) {
@@ -1973,30 +2362,62 @@ define(['jquery'], function($) {
                             questions: m.questions || [],
                             activities: m.activities || []
                         };
-                        if (m.description) mod.description = m.description;
-                        if (m.pages) mod.pages = m.pages;
-                        if (m.chapters) mod.chapters = m.chapters;
-                        if (m.sectionName) mod.sectionName = m.sectionName;
+                        if (m.description) {
+ mod.description = m.description;
+}
+                        if (m.pages) {
+ mod.pages = m.pages;
+}
+                        if (m.chapters) {
+ mod.chapters = m.chapters;
+}
+                        if (m.sectionName) {
+ mod.sectionName = m.sectionName;
+}
                         // Practical Assessment fields.
-                        if (m.unitcode) mod.unitcode = m.unitcode;
-                        if (m.unitname) mod.unitname = m.unitname;
-                        if (m.industry) mod.industry = m.industry;
-                        if (m.jobrole) mod.jobrole = m.jobrole;
-                        if (m.scenario) mod.scenario = m.scenario;
-                        if (m.skills) mod.skills = m.skills;
-                        if (m.workplaceForms) mod.workplaceForms = m.workplaceForms;
-                        if (m.mappingHints) mod.mappingHints = m.mappingHints;
-                        if (m.occasions) mod.occasions = m.occasions;
+                        if (m.unitcode) {
+ mod.unitcode = m.unitcode;
+}
+                        if (m.unitname) {
+ mod.unitname = m.unitname;
+}
+                        if (m.industry) {
+ mod.industry = m.industry;
+}
+                        if (m.jobrole) {
+ mod.jobrole = m.jobrole;
+}
+                        if (m.scenario) {
+ mod.scenario = m.scenario;
+}
+                        if (m.skills) {
+ mod.skills = m.skills;
+}
+                        if (m.workplaceForms) {
+ mod.workplaceForms = m.workplaceForms;
+}
+                        if (m.mappingHints) {
+ mod.mappingHints = m.mappingHints;
+}
+                        if (m.occasions) {
+ mod.occasions = m.occasions;
+}
                         // Assignment extra fields.
-                        if (m.embeddedUrls) mod.embeddedUrls = m.embeddedUrls;
-                        if (m.submissionInstructions) mod.submissionInstructions = m.submissionInstructions;
-                        if (m.submissionPlugins) mod.submissionPlugins = m.submissionPlugins;
+                        if (m.embeddedUrls) {
+ mod.embeddedUrls = m.embeddedUrls;
+}
+                        if (m.submissionInstructions) {
+ mod.submissionInstructions = m.submissionInstructions;
+}
+                        if (m.submissionPlugins) {
+ mod.submissionPlugins = m.submissionPlugins;
+}
                         return mod;
                     }),
                     unitCode: state.unitCode || ''
                 };
 
-                /* v1.0.46 FIX-LM-SYNC: Use sync analyzemapping action directly  -  the async
+                /* V1.0.46 FIX-LM-SYNC: Use sync analyzemapping action directly  -  the async
                    /start endpoint is not available on the production server. Direct POST
                    with 155s timeout matches the PHP server's 150s CURLOPT_TIMEOUT. */
                 $.ajax({
@@ -2007,29 +2428,48 @@ define(['jquery'], function($) {
                     timeout: 155000,
                     success: function(result) {
                         if (result && result.ok && result.mappings) {
-                            if (successCallback) successCallback(result);
+                            if (successCallback) {
+ successCallback(result);
+}
                         } else {
-                            if (errorCallback) errorCallback((result && result.error) || 'AI analysis returned no mappings');
+                            if (errorCallback) {
+ errorCallback((result && result.error) || 'AI analysis returned no mappings');
+}
                         }
                     },
                     error: function(xhr) {
                         var msg = 'AI analysis request failed';
                         try {
                             var r = JSON.parse(xhr.responseText);
-                            if (r && r.error) msg = r.error;
-                        } catch(e) {
-                            if (xhr.status === 402) msg = 'Not enough credits for AI analysis';
-                            else if (xhr.status === 401) msg = 'Invalid API credentials  -  check Site Admin > AI Grader Central Config';
-                            else if (xhr.status === 0) msg = 'Network error  -  check your connection';
-                            else msg = 'AI analysis failed (HTTP ' + xhr.status + ')';
+                            if (r && r.error) {
+ msg = r.error;
+}
+                        } catch (e) {
+                            if (xhr.status === 402) {
+ msg = 'Not enough credits for AI analysis';
+} else if (xhr.status === 401) {
+ msg = 'Invalid API credentials  -  check Site Admin > AI Grader Central Config';
+} else if (xhr.status === 0) {
+ msg = 'Network error  -  check your connection';
+} else {
+ msg = 'AI analysis failed (HTTP ' + xhr.status + ')';
+}
                         }
-                        if (errorCallback) errorCallback(msg);
+                        if (errorCallback) {
+ errorCallback(msg);
+}
                     }
                 });
             }
 
+            /**
+             * Sanitise cell value.
+             * @param {*} val The val.
+             */
             function sanitiseCellValue(val) {
-                if (!val || typeof val !== 'string') return '';
+                if (!val || typeof val !== 'string') {
+ return '';
+}
                 val = val.trim();
                 var codePattern = /\b(T\d+|Q\d+|Act\s*\d+|Ch\d+|Sub-Ch\d+|P\d+|A\d+)\b/gi;
                 var matches = val.match(codePattern);
@@ -2048,25 +2488,49 @@ define(['jquery'], function($) {
                     return unique.join(', ');
                 }
                 // No short codes  -  accept very short values (PC codes like "1.1"), reject everything else
-                if (val.length <= 10) return val;
+                if (val.length <= 10) {
+ return val;
+}
                 return '';
             }
 
+            /**
+             * Apply a i mappings.
+             * @param {*} mappings The mappings.
+             */
             function applyAIMappings(mappings) {
-                if (!mappings || !Array.isArray(mappings)) return;
+                if (!mappings || !Array.isArray(mappings)) {
+ return;
+}
 
                 mappings.forEach(function(mapping) {
-                    if (!mapping.rowId || !mapping.suggestions) return;
+                    if (!mapping.rowId || !mapping.suggestions) {
+ return;
+}
 
-                    var row = state.rows.find(function(r) { return r.id === mapping.rowId; });
-                    if (!row) return;
-                    if (row.isElement) return;
+                    var row = state.rows.find(function(r) {
+ return r.id === mapping.rowId;
+});
+                    if (!row) {
+ return;
+}
+                    if (row.isElement) {
+ return;
+}
 
                     for (var colId in mapping.suggestions) {
-                        if (!mapping.suggestions.hasOwnProperty(colId)) continue;
-                        var col = state.columns.find(function(c) { return c.id === colId; });
-                        if (!col) continue;
-                        if (colId === 'col_elements') continue;
+                        if (!mapping.suggestions.hasOwnProperty(colId)) {
+ continue;
+}
+                        var col = state.columns.find(function(c) {
+ return c.id === colId;
+});
+                        if (!col) {
+ continue;
+}
+                        if (colId === 'col_elements') {
+ continue;
+}
 
                         var suggestion = mapping.suggestions[colId];
                         if (suggestion && suggestion.trim()) {
@@ -2089,9 +2553,15 @@ define(['jquery'], function($) {
                 state.dirty = true;
             }
 
+            /**
+             * Show a i results.
+             * @param {*} result The result.
+             */
             function showAIResults(result) {
                 var container = document.getElementById('lm-ai-results');
-                if (!container) return;
+                if (!container) {
+ return;
+}
 
                 var summary = result.summary;
                 var mappings = result.mappings || [];
@@ -2131,7 +2601,9 @@ define(['jquery'], function($) {
                     }
                 }
 
-                var gapRows = mappings.filter(function(m) { return m.gaps && m.gaps.trim(); });
+                var gapRows = mappings.filter(function(m) {
+ return m.gaps && m.gaps.trim();
+});
                 if (gapRows.length > 0) {
                     html += '<div class="lm-ai-gaps">';
                     html += '<h4>Identified Gaps</h4>';
@@ -2168,27 +2640,31 @@ define(['jquery'], function($) {
 
             // Master map: modname -> { title, group } for auto-column creation
             var ACTIVITY_COL_DEFS = {
-                contentcreator:       { title: 'Content Creator',       group: 'learning'   },
-                aiactivities:         { title: 'Learning Activities',    group: 'learning'   },
-                aiknowledgecheck:     { title: 'Knowledge Check',       group: 'assessment' },
-                essaymaker:           { title: 'Quiz',                   group: 'assessment' },
-                practicalassessment:  { title: 'Practical Assessment',  group: 'assessment' },
-                assign:               { title: 'Assignments',            group: 'assessment' },
-                quiz:             { title: 'Quiz',               group: 'assessment' },
-                lesson:           { title: 'Lessons',             group: 'learning'   },
-                book:             { title: 'Books',               group: 'learning'   },
-                page:             { title: 'Resources',           group: 'learning'   },
-                resource:         { title: 'Resources',           group: 'learning'   },
-                url:              { title: 'Resources',           group: 'learning'   },
-                forum:            { title: 'Forums',              group: 'learning'   },
-                workshop:         { title: 'Workshops',           group: 'assessment' },
-                glossary:         { title: 'Resources',           group: 'learning'   },
-                wiki:             { title: 'Resources',           group: 'learning'   },
-                h5pactivity:      { title: 'Resources',           group: 'learning'   },
-                scorm:            { title: 'SCORM',               group: 'learning'   },
-                lti:              { title: 'Resources',           group: 'learning'   }
+                contentcreator:       { title: 'Content Creator', group: 'learning' },
+                aiactivities:         { title: 'Learning Activities', group: 'learning' },
+                aiknowledgecheck:     { title: 'Knowledge Check', group: 'assessment' },
+                essaymaker:           { title: 'Quiz', group: 'assessment' },
+                practicalassessment:  { title: 'Practical Assessment', group: 'assessment' },
+                assign:               { title: 'Assignments', group: 'assessment' },
+                quiz:             { title: 'Quiz', group: 'assessment' },
+                lesson:           { title: 'Lessons', group: 'learning' },
+                book:             { title: 'Books', group: 'learning' },
+                page:             { title: 'Resources', group: 'learning' },
+                resource:         { title: 'Resources', group: 'learning' },
+                url:              { title: 'Resources', group: 'learning' },
+                forum:            { title: 'Forums', group: 'learning' },
+                workshop:         { title: 'Workshops', group: 'assessment' },
+                glossary:         { title: 'Resources', group: 'learning' },
+                wiki:             { title: 'Resources', group: 'learning' },
+                h5pactivity:      { title: 'Resources', group: 'learning' },
+                scorm:            { title: 'SCORM', group: 'learning' },
+                lti:              { title: 'Resources', group: 'learning' }
             };
 
+            /**
+             * Sync columns for modules.
+             * @param {*} modules The modules.
+             */
             function syncColumnsForModules(modules) {
                 // Legacy fixed IDs used by the old default columns (backward compat).
                 // When an activity of the matching modname is scanned, the legacy column
@@ -2203,11 +2679,15 @@ define(['jquery'], function($) {
                 var LEGACY_IDS = { col_cc: true, col_la: true, col_kc: true, col_em: true };
 
                 // Build fast-lookup maps of existing columns
-                var colByCmid     = {};  // cmid (number|string) -> column object
-                var colByLegacyId = {};  // 'col_cc' etc -> column object
+                var colByCmid = {}; // Cmid (number|string) -> column object
+                var colByLegacyId = {}; // 'col_cc' etc -> column object
                 state.columns.forEach(function(col) {
-                    if (col.cmid) { colByCmid[col.cmid] = col; }
-                    if (LEGACY_IDS[col.id]) { colByLegacyId[col.id] = col; }
+                    if (col.cmid) {
+ colByCmid[col.cmid] = col;
+}
+                    if (LEGACY_IDS[col.id]) {
+ colByLegacyId[col.id] = col;
+}
                 });
 
                 // Only process activities we know how to handle
@@ -2216,7 +2696,7 @@ define(['jquery'], function($) {
                 });
 
                 var neededCmids = {};
-                var added   = [];
+                var added = [];
                 var renamed = [];
 
                 relevantModules.forEach(function(mod) {
@@ -2237,7 +2717,7 @@ define(['jquery'], function($) {
                     var legacyId = LEGACY_COL_ID_FOR_MODNAME[mod.modname];
                     if (legacyId && colByLegacyId[legacyId] && !colByLegacyId[legacyId].cmid) {
                         var legacyCol = colByLegacyId[legacyId];
-                        legacyCol.cmid  = mod.cmid;
+                        legacyCol.cmid = mod.cmid;
                         if (legacyCol.title !== mod.name) {
                             renamed.push(mod.name);
                             legacyCol.title = mod.name;
@@ -2264,9 +2744,15 @@ define(['jquery'], function($) {
                 // but ONLY when the column contains no cell data (nothing would be lost).
                 var removed = [];
                 var toRemove = state.columns.filter(function(col) {
-                    if (col.locked) { return false; }
-                    if (!col.cmid)  { return false; }   // not cmid-tracked; leave custom columns alone
-                    if (neededCmids[col.cmid]) { return false; }
+                    if (col.locked) {
+ return false;
+}
+                    if (!col.cmid) {
+ return false;
+} // Not cmid-tracked; leave custom columns alone
+                    if (neededCmids[col.cmid]) {
+ return false;
+}
                     var hasData = state.rows.some(function(row) {
                         return !!(getCellValue(row.id, col.id));
                     });
@@ -2296,16 +2782,28 @@ define(['jquery'], function($) {
             }
 
             // Kept for backward compatibility  -  delegates to syncColumnsForModules
+            /**
+             * Ensure columns for modules.
+             * @param {*} modules The modules.
+             */
             function ensureColumnsForModules(modules) {
                 return syncColumnsForModules(modules);
             }
 
             // Returns the column title this modname maps to (for display in scan cards)
+            /**
+             * Get column title for mod.
+             * @param {*} modname The modname.
+             */
             function getColumnTitleForMod(modname) {
                 var def = ACTIVITY_COL_DEFS[modname];
                 return def ? def.title : null;
             }
 
+            /**
+             * Get module friendly name.
+             * @param {*} modname The modname.
+             */
             function getModuleFriendlyName(modname) {
                 var names = {
                     contentcreator:      'Content Creator',
@@ -2331,6 +2829,10 @@ define(['jquery'], function($) {
                 return names[modname] || modname;
             }
 
+            /**
+             * Get module icon.
+             * @param {*} modname The modname.
+             */
             function getModuleIcon(modname) {
                 var icons = {
                     contentcreator: { icon: 'CC', color: '#6366f1' },
@@ -2356,9 +2858,15 @@ define(['jquery'], function($) {
                 return icons[modname] || { icon: modname.substring(0, 2).toUpperCase(), color: '#6b7280' };
             }
 
+            /**
+             * Show scan results.
+             * @param {*} modules The modules.
+             */
             function showScanResults(modules) {
                 var container = document.getElementById('lm-scan-results');
-                if (!container) return;
+                if (!container) {
+ return;
+}
 
                 if (modules.length === 0) {
                     container.innerHTML = '<div class="lm-scan-empty">No compatible activities found in this course.</div>';
@@ -2372,7 +2880,7 @@ define(['jquery'], function($) {
                 updateStats();
                 updateSaveButton();
 
-                // v1.0.46 FIX-LM-SELECT: Add select/deselect controls so teacher can choose
+                // V1.0.46 FIX-LM-SELECT: Add select/deselect controls so teacher can choose
                 // which activities to include in AI Analyse. All selected by default.
                 var html = '<div class="lm-scan-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">';
                 html += '<h3 class="lm-scan-title" style="margin:0;">Course Activities Found (' + modules.length + ')</h3>';
@@ -2393,13 +2901,27 @@ define(['jquery'], function($) {
                     html += '<div class="lm-scan-card-body">';
                     html += '<strong>' + escapeHtml(mod.name) + '</strong>';
                     html += '<span class="lm-scan-card-type">' + escapeHtml(getModuleFriendlyName(mod.modname)) + '</span>';
-                    if (def) html += '<span class="lm-scan-card-col">\u2192 ' + escapeHtml(mod.name) + ' (' + escapeHtml(getGroupLabel(def.group)) + ')</span>';
-                    if (mod.sectionName) html += '<span class="lm-scan-card-count">Section: ' + escapeHtml(mod.sectionName) + '</span>';
-                    if (mod.topics && mod.topics.length) html += '<span class="lm-scan-card-count">' + mod.topics.length + ' topics</span>';
-                    if (mod.questions && mod.questions.length) html += '<span class="lm-scan-card-count">' + mod.questions.length + ' questions</span>';
-                    if (mod.activities && mod.activities.length) html += '<span class="lm-scan-card-count">' + mod.activities.length + ' activities</span>';
-                    if (mod.pages && mod.pages.length) html += '<span class="lm-scan-card-count">' + mod.pages.length + ' pages</span>';
-                    if (mod.chapters && mod.chapters.length) html += '<span class="lm-scan-card-count">' + mod.chapters.length + ' chapters</span>';
+                    if (def) {
+ html += '<span class="lm-scan-card-col">\u2192 ' + escapeHtml(mod.name) + ' (' + escapeHtml(getGroupLabel(def.group)) + ')</span>';
+}
+                    if (mod.sectionName) {
+ html += '<span class="lm-scan-card-count">Section: ' + escapeHtml(mod.sectionName) + '</span>';
+}
+                    if (mod.topics && mod.topics.length) {
+ html += '<span class="lm-scan-card-count">' + mod.topics.length + ' topics</span>';
+}
+                    if (mod.questions && mod.questions.length) {
+ html += '<span class="lm-scan-card-count">' + mod.questions.length + ' questions</span>';
+}
+                    if (mod.activities && mod.activities.length) {
+ html += '<span class="lm-scan-card-count">' + mod.activities.length + ' activities</span>';
+}
+                    if (mod.pages && mod.pages.length) {
+ html += '<span class="lm-scan-card-count">' + mod.pages.length + ' pages</span>';
+}
+                    if (mod.chapters && mod.chapters.length) {
+ html += '<span class="lm-scan-card-count">' + mod.chapters.length + ' chapters</span>';
+}
                     html += '</div>';
                     html += '</div>';
                 });
@@ -2409,24 +2931,38 @@ define(['jquery'], function($) {
                 container.style.display = 'block';
 
                 document.getElementById('lm-scan-select-all').addEventListener('click', function() {
-                    container.querySelectorAll('.lm-scan-mod-chk').forEach(function(chk) { chk.checked = true; });
+                    container.querySelectorAll('.lm-scan-mod-chk').forEach(function(chk) {
+ chk.checked = true;
+});
                 });
                 document.getElementById('lm-scan-deselect-all').addEventListener('click', function() {
-                    container.querySelectorAll('.lm-scan-mod-chk').forEach(function(chk) { chk.checked = false; });
+                    container.querySelectorAll('.lm-scan-mod-chk').forEach(function(chk) {
+ chk.checked = false;
+});
                 });
 
                 showToast(modules.length + ' course activities found', 'success');
             }
 
+            /**
+             * Get selected modules.
+             * @param {*} modules The modules.
+             */
             function getSelectedModules(modules) {
                 var container = document.getElementById('lm-scan-results');
-                if (!container) return modules;
+                if (!container) {
+ return modules;
+}
                 var checkboxes = container.querySelectorAll('.lm-scan-mod-chk');
-                if (!checkboxes || checkboxes.length === 0) return modules;
+                if (!checkboxes || checkboxes.length === 0) {
+ return modules;
+}
                 var selected = [];
                 checkboxes.forEach(function(chk) {
                     var idx = parseInt(chk.getAttribute('data-idx'), 10);
-                    if (chk.checked && modules[idx]) selected.push(modules[idx]);
+                    if (chk.checked && modules[idx]) {
+ selected.push(modules[idx]);
+}
                 });
                 return selected.length > 0 ? selected : modules;
             }

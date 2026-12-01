@@ -19,7 +19,7 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once(__DIR__ . '/../../config.php');
@@ -41,8 +41,10 @@ echo $OUTPUT->heading(get_string('modulenameplural', 'learningmapping'));
 $mappings = get_all_instances_in_course('learningmapping', $course);
 
 if (empty($mappings)) {
-    notice(get_string('thereareno', 'moodle', get_string('modulenameplural', 'learningmapping')),
-        new moodle_url('/course/view.php', ['id' => $course->id]));
+    notice(
+        get_string('thereareno', 'moodle', get_string('modulenameplural', 'learningmapping')),
+        new moodle_url('/course/view.php', ['id' => $course->id])
+    );
 }
 
 $table = new html_table();

@@ -19,18 +19,29 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_learningmapping\privacy;
 
-defined('MOODLE_INTERNAL') || die();
-
 use core_privacy\local\metadata\collection;
 
+/**
+ * Privacy provider for Learning Mapping.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\plugin\provider {
+    /**
+     * Describe the personal data this plugin stores.
+     *
+     * @param collection $collection
+     * @return collection
+     */
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table('learningmapping', [
             'course' => 'privacy:metadata:learningmapping:course',
@@ -44,16 +55,37 @@ class provider implements
         return $collection;
     }
 
+    /**
+     * Contexts holding data for a user.
+     *
+     * @param int $userid
+     * @return \core_privacy\local\request\contextlist
+     */
     public static function get_contexts_for_userid(int $userid): \core_privacy\local\request\contextlist {
         return new \core_privacy\local\request\contextlist();
     }
 
+    /**
+     * Export a user's data.
+     *
+     * @param \core_privacy\local\request\approved_contextlist $contextlist
+     */
     public static function export_user_data(\core_privacy\local\request\approved_contextlist $contextlist) {
     }
 
+    /**
+     * Delete all users' data in a context.
+     *
+     * @param \context $context
+     */
     public static function delete_data_for_all_users_in_context(\context $context) {
     }
 
+    /**
+     * Delete one user's data.
+     *
+     * @param \core_privacy\local\request\approved_contextlist $contextlist
+     */
     public static function delete_data_for_user(\core_privacy\local\request\approved_contextlist $contextlist) {
     }
 }

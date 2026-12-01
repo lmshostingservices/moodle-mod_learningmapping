@@ -22,9 +22,12 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
 
-
+/**
+ * Upgrade steps for Learning Mapping.
+ *
+ * @param mixed $oldversion
+ */
 function xmldb_learningmapping_upgrade($oldversion) {
     if ($oldversion < 2026072300) {
         upgrade_mod_savepoint(true, 2026072300, 'learningmapping');

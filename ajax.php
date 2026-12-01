@@ -19,7 +19,7 @@
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 define('AJAX_SCRIPT', true);
@@ -31,7 +31,8 @@ header('Content-Type: application/json; charset=utf-8');
 try {
     $action    = required_param('action', PARAM_ALPHANUMEXT);
     $mappingid = required_param('mappingid', PARAM_INT);
-    $sesskey   = required_param('sesskey', PARAM_RAW); // pipeline-ignore: PARAM_RAW — opaque session key token, validated via confirm_sesskey()
+    // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Commenting.InlineComment.InvalidEndChar
+    $sesskey   = required_param('sesskey', PARAM_RAW); // pipeline-ignore: PARAM_RAW — opaque key, checked by confirm_sesskey()
 
     if (!confirm_sesskey($sesskey)) {
         http_response_code(403);
@@ -92,13 +93,19 @@ function learningmapping_report_usage($context, $reply, $description, $ref = '')
     }
     if (method_exists('\\local_clientportal\\api', 'record_lmslabs_call')) {
         $contextid = $context ? (int)$context->id : (int)context_system::instance()->id;
-        \local_clientportal\api::record_lmslabs_call((int)$USER->id, $contextid, 'mod_learningmapping', $reply, 0,
-            $description, (string)$ref);
+        \local_clientportal\api::record_lmslabs_call(
+            (int)$USER->id,
+            $contextid,
+            'mod_learningmapping',
+            $reply,
+            0,
+            $description,
+            (string)$ref
+        );
     }
 }
 
 switch ($action) {
-
     case 'getcredits':
         require_capability('mod/learningmapping:manage', $context);
         if ($byok) {
@@ -108,7 +115,8 @@ switch ($action) {
         if (strlen($siteid) === 0 || strlen($apikey) === 0) {
             echo json_encode([
                 'ok' => false,
-                'error' => 'Plugin not configured: Missing Site ID or API Key. Go to Site admin > Plugins > AI Grader Central Config.',
+                'error' => 'Plugin not configured: Missing Site ID or API Key. ' .
+                    'Go to Site admin > Plugins > AI Grader Central Config.',
             ]);
             break;
         }
@@ -124,9 +132,9 @@ switch ($action) {
             $result = json_decode($response, true);
             if (isset($result['credits'])) {
                 echo json_encode(['ok' => true, 'credits' => $result['credits']]);
-            } elseif (isset($result['creditsRaw'])) {
+            } else if (isset($result['creditsRaw'])) {
                 echo json_encode(['ok' => true, 'credits' => $result['creditsRaw']]);
-            } elseif (isset($result['balance'])) {
+            } else if (isset($result['balance'])) {
                 echo json_encode(['ok' => true, 'credits' => $result['balance']]);
             } else {
                 echo json_encode(['ok' => true, 'credits' => $result['creditsRemaining'] ?? 0]);
@@ -177,9 +185,9 @@ switch ($action) {
                 echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
             }
         } else {
-            $errResult = json_decode($response, true);
-            $errMsg = $errResult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errMsg]);
+            $errresult = json_decode($response, true);
+            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
+            echo json_encode(['ok' => false, 'error' => $errmsg]);
         }
         break;
 
@@ -223,9 +231,9 @@ switch ($action) {
                 echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
             }
         } else {
-            $errResult = json_decode($response, true);
-            $errMsg = $errResult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errMsg]);
+            $errresult = json_decode($response, true);
+            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
+            echo json_encode(['ok' => false, 'error' => $errmsg]);
         }
         break;
 
@@ -248,15 +256,15 @@ switch ($action) {
 
         \core\session\manager::write_close();
 
-        $startUrl = $apibase . '/api/generate-learningmapping/start';
-        $local = \mod_learningmapping\local\byok::handle($startUrl, $payload);
+        $starturl = $apibase . '/api/generate-learningmapping/start';
+        $local = \mod_learningmapping\local\byok::handle($starturl, $payload);
         if ($local !== null) {
             echo json_encode($local);
             break;
         }
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 15, 'CURLOPT_HTTPHEADER' => ['Content-Type: application/json']]);
-        $resp = json_decode($curl->post($startUrl, json_encode($payload)), true);
+        $resp = json_decode($curl->post($starturl, json_encode($payload)), true);
 
         if (empty($resp['ok']) || empty($resp['jobId'])) {
             echo json_encode(['ok' => false, 'error' => $resp['error'] ?? 'Failed to start mapping analysis']);
@@ -267,18 +275,18 @@ switch ($action) {
 
     // ASYNC POLL: Check background job status.
     case 'poll_job':
-        $jobId = required_param('jobId', PARAM_ALPHANUMEXT);
+        $jobid = required_param('jobId', PARAM_ALPHANUMEXT);
         \core\session\manager::write_close();
-        $local = \mod_learningmapping\local\byok::poll($jobId);
+        $local = \mod_learningmapping\local\byok::poll($jobid);
         if ($local !== null) {
             echo json_encode($local);
             break;
         }
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 10]);
-        $resp = json_decode($curl->get($apibase . '/api/jobs/' . urlencode($jobId)), true);
+        $resp = json_decode($curl->get($apibase . '/api/jobs/' . urlencode($jobid)), true);
         if (is_array($resp) && in_array($resp['status'] ?? '', ['done', 'complete', 'completed'], true)) {
-            learningmapping_report_usage($context, $resp, 'Mapping analysis', $jobId);
+            learningmapping_report_usage($context, $resp, 'Mapping analysis', $jobid);
         }
         echo json_encode($resp ?: ['ok' => false, 'status' => 'error', 'error' => 'Could not reach job status endpoint']);
         break;
@@ -300,7 +308,7 @@ switch ($action) {
             echo json_encode(['ok' => false, 'error' => 'No unit code provided']);
             break;
         }
-        $fetchPayload = [
+        $fetchpayload = [
             'siteId' => $siteid,
             'apiKey' => $apikey,
             'unitCode' => $payload['unitCode'],
@@ -314,7 +322,7 @@ switch ($action) {
             'CURLOPT_TIMEOUT' => 30,
             'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
         ]);
-        $response = $curl->post($url, json_encode($fetchPayload));
+        $response = $curl->post($url, json_encode($fetchpayload));
         $httpcode = $curl->get_info()['http_code'] ?? 0;
         if ($httpcode >= 200 && $httpcode < 300) {
             $result = json_decode($response, true);
@@ -325,9 +333,9 @@ switch ($action) {
                 echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
             }
         } else {
-            $errResult = json_decode($response, true);
-            $errMsg = $errResult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errMsg]);
+            $errresult = json_decode($response, true);
+            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
+            echo json_encode(['ok' => false, 'error' => $errmsg]);
         }
         break;
 
@@ -343,7 +351,7 @@ switch ($action) {
             echo json_encode(['ok' => false, 'error' => 'No text provided']);
             break;
         }
-        $cleanPayload = [
+        $cleanpayload = [
             'siteId' => $siteid,
             'apiKey' => $apikey,
             'rawText' => $payload['rawText'],
@@ -352,7 +360,7 @@ switch ($action) {
         \core\session\manager::write_close();
 
         $url = $apibase . '/api/clean-tga-paste';
-        $local = \mod_learningmapping\local\byok::handle($url, $cleanPayload);
+        $local = \mod_learningmapping\local\byok::handle($url, $cleanpayload);
         if ($local !== null) {
             echo json_encode($local);
             break;
@@ -362,7 +370,7 @@ switch ($action) {
             'CURLOPT_TIMEOUT' => 60,
             'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
         ]);
-        $response = $curl->post($url, json_encode($cleanPayload));
+        $response = $curl->post($url, json_encode($cleanpayload));
         $httpcode = $curl->get_info()['http_code'] ?? 0;
         if ($httpcode >= 200 && $httpcode < 300) {
             $result = json_decode($response, true);
@@ -373,9 +381,9 @@ switch ($action) {
                 echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
             }
         } else {
-            $errResult = json_decode($response, true);
-            $errMsg = $errResult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errMsg]);
+            $errresult = json_decode($response, true);
+            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
+            echo json_encode(['ok' => false, 'error' => $errmsg]);
         }
         break;
 
@@ -385,23 +393,30 @@ switch ($action) {
         $modinfo = get_fast_modinfo($course);
         $cms = $modinfo->get_cms();
 
-        $aiPluginTypes = ['contentcreator', 'aiactivities', 'aiknowledgecheck', 'practicalassessment'];
-        $standardTypes = ['assign', 'quiz', 'lesson', 'book', 'page', 'resource', 'url', 'forum', 'workshop', 'glossary', 'wiki', 'h5pactivity', 'scorm', 'lti'];
+        $aiplugintypes = ['contentcreator', 'aiactivities', 'aiknowledgecheck', 'practicalassessment'];
+        $standardtypes = ['assign', 'quiz', 'lesson', 'book', 'page', 'resource', 'url', 'forum', 'workshop', 'glossary', 'wiki',
+            'h5pactivity', 'scorm', 'lti'];
 
         foreach ($cms as $cmod) {
             $modname = $cmod->modname;
-            if ($modname === 'learningmapping') continue;
+            if ($modname === 'learningmapping') {
+                continue;
+            }
 
-            $isAiPlugin = in_array($modname, $aiPluginTypes);
-            $isStandard = in_array($modname, $standardTypes);
-            if (!$isAiPlugin && !$isStandard) continue;
+            $isaiplugin = in_array($modname, $aiplugintypes);
+            $isstandard = in_array($modname, $standardtypes);
+            if (!$isaiplugin && !$isstandard) {
+                continue;
+            }
 
             try {
                 $instance = $DB->get_record($modname, ['id' => $cmod->instance]);
             } catch (Exception $e) {
                 continue;
             }
-            if (!$instance) continue;
+            if (!$instance) {
+                continue;
+            }
 
             $entry = [
                 'cmid' => $cmod->id,
@@ -414,14 +429,14 @@ switch ($action) {
                 $manifest = json_decode($instance->manifestjson, true);
                 if ($manifest && isset($manifest['topics'])) {
                     foreach ($manifest['topics'] as $topic) {
-                        $topicEntry = ['title' => $topic['title'] ?? 'Untitled'];
-                        $topicEntry['sections'] = [];
+                        $topicentry = ['title' => $topic['title'] ?? 'Untitled'];
+                        $topicentry['sections'] = [];
                         if (isset($topic['sections'])) {
                             foreach ($topic['sections'] as $sec) {
-                                $topicEntry['sections'][] = $sec['title'] ?? 'Untitled Section';
+                                $topicentry['sections'][] = $sec['title'] ?? 'Untitled Section';
                             }
                         }
-                        $entry['topics'][] = $topicEntry;
+                        $entry['topics'][] = $topicentry;
                     }
                 }
             }
@@ -448,28 +463,28 @@ switch ($action) {
                 if (!empty($instance->activitiesjson)) {
                     $acts = json_decode($instance->activitiesjson, true);
                     if (is_array($acts)) {
-                        $actList = [];
+                        $actlist = [];
                         foreach ($acts as $a) {
-                            $actList[] = [
+                            $actlist[] = [
                                 'type' => $a['type'] ?? 'unknown',
                                 'title' => $a['title'] ?? $a['topic'] ?? 'Untitled',
                             ];
                         }
-                        $entry['activities'] = $actList;
+                        $entry['activities'] = $actlist;
                     }
                 }
             }
 
             if ($modname === 'assign') {
-                $rawIntro = $instance->intro ?? '';
+                $rawintro = $instance->intro ?? '';
                 // Extended description — 2000 chars gives enough context for full assessment descriptions.
-                $entry['description'] = !empty($rawIntro) ? trim(strip_tags(substr($rawIntro, 0, 2000))) : '';
+                $entry['description'] = !empty($rawintro) ? trim(strip_tags(substr($rawintro, 0, 2000))) : '';
 
                 // Detect iframes embedded in the intro (e.g. practicalassessment or external smartphone forms).
-                if (!empty($rawIntro)) {
-                    preg_match_all('/<iframe[^>]+src=["\']([^"\']+)["\'][^>]*>/i', $rawIntro, $iframeMatches);
-                    if (!empty($iframeMatches[1])) {
-                        $entry['embeddedUrls'] = array_values(array_unique($iframeMatches[1]));
+                if (!empty($rawintro)) {
+                    preg_match_all('/<iframe[^>]+src=["\']([^"\']+)["\'][^>]*>/i', $rawintro, $iframematches);
+                    if (!empty($iframematches[1])) {
+                        $entry['embeddedUrls'] = array_values(array_unique($iframematches[1]));
                     }
                 }
 
@@ -480,18 +495,19 @@ switch ($action) {
 
                 // Read assign_plugin_config to detect submission plugin types.
                 try {
-                    $pluginConfigs = $DB->get_records('assign_plugin_config', ['assignment' => $instance->id]);
-                    $submissionPlugins = [];
-                    foreach ($pluginConfigs as $cfg) {
+                    $pluginconfigs = $DB->get_records('assign_plugin_config', ['assignment' => $instance->id]);
+                    $submissionplugins = [];
+                    foreach ($pluginconfigs as $cfg) {
                         if ($cfg->name === 'enabled' && $cfg->value == 1) {
-                            $submissionPlugins[] = $cfg->plugin;
+                            $submissionplugins[] = $cfg->plugin;
                         }
                     }
-                    if (!empty($submissionPlugins)) {
-                        $entry['submissionPlugins'] = $submissionPlugins;
+                    if (!empty($submissionplugins)) {
+                        $entry['submissionPlugins'] = $submissionplugins;
                     }
                 } catch (Exception $e) {
                     // Skip if assign_plugin_config not accessible.
+                    unset($e);
                 }
             }
 
@@ -521,66 +537,66 @@ switch ($action) {
                 }
 
                 // Skills checklist — each skill is an observable practical behaviour.
-                // Structure: [{id, description, criteria:[elementCode, ...]}, ...]
+                // Structure: [{id, description, criteria:[elementCode, ...]}, ...].
                 if (!empty($instance->skills_json)) {
                     $skills = json_decode($instance->skills_json, true);
                     if (is_array($skills)) {
-                        $skillList = [];
+                        $skilllist = [];
                         foreach ($skills as $skill) {
                             $desc = is_string($skill) ? $skill : ($skill['description'] ?? $skill['text'] ?? '');
                             if ($desc) {
-                                $skillEntry = ['description' => $desc];
+                                $skillentry = ['description' => $desc];
                                 if (!empty($skill['criteria']) && is_array($skill['criteria'])) {
-                                    $skillEntry['criteria'] = $skill['criteria'];
+                                    $skillentry['criteria'] = $skill['criteria'];
                                 }
-                                $skillList[] = $skillEntry;
+                                $skilllist[] = $skillentry;
                             }
                         }
-                        if (!empty($skillList)) {
-                            $entry['skills'] = $skillList;
+                        if (!empty($skilllist)) {
+                            $entry['skills'] = $skilllist;
                         }
                     }
                 }
 
                 // Workplace forms — documentary evidence required for the assessment.
-                // Structure: [{id, title, purpose, fields:[...]}, ...]
+                // Structure: [{id, title, purpose, fields:[...]}, ...].
                 if (!empty($instance->forms_json)) {
                     $forms = json_decode($instance->forms_json, true);
                     if (is_array($forms)) {
-                        $formList = [];
+                        $formlist = [];
                         foreach ($forms as $form) {
                             $title = is_string($form) ? $form : ($form['title'] ?? $form['name'] ?? '');
                             if ($title) {
-                                $formEntry = ['title' => $title];
+                                $formentry = ['title' => $title];
                                 if (!empty($form['purpose'])) {
-                                    $formEntry['purpose'] = $form['purpose'];
+                                    $formentry['purpose'] = $form['purpose'];
                                 }
-                                $formList[] = $formEntry;
+                                $formlist[] = $formentry;
                             }
                         }
-                        if (!empty($formList)) {
-                            $entry['workplaceForms'] = $formList;
+                        if (!empty($formlist)) {
+                            $entry['workplaceForms'] = $formlist;
                         }
                     }
                 }
 
                 // Mapping matrix — pre-mapped performance criteria to evidence.
-                // Structure: [{criterion, evidence, source}, ...]
+                // Structure: [{criterion, evidence, source}, ...].
                 if (!empty($instance->mapping_json)) {
                     $mappings = json_decode($instance->mapping_json, true);
                     if (is_array($mappings)) {
-                        $mappingHints = [];
+                        $mappinghints = [];
                         foreach ($mappings as $m) {
                             if (!empty($m['criterion']) && !empty($m['evidence'])) {
-                                $mappingHints[] = [
+                                $mappinghints[] = [
                                     'criterion' => $m['criterion'],
                                     'evidence' => $m['evidence'],
                                     'source' => $m['source'] ?? 'Observation',
                                 ];
                             }
                         }
-                        if (!empty($mappingHints)) {
-                            $entry['mappingHints'] = $mappingHints;
+                        if (!empty($mappinghints)) {
+                            $entry['mappingHints'] = $mappinghints;
                         }
                     }
                 }
@@ -594,10 +610,11 @@ switch ($action) {
             if ($modname === 'quiz') {
                 $entry['description'] = !empty($instance->intro) ? strip_tags(substr($instance->intro, 0, 500)) : '';
                 try {
-                    $quizQuestions = $DB->get_records_sql(
+                    $quizquestions = $DB->get_records_sql(
                         "SELECT q.id, q.questiontext, q.name, q.qtype
                          FROM {quiz_slots} qs
-                         JOIN {question_references} qr ON qr.component = 'mod_quiz' AND qr.questionarea = 'slot' AND qr.itemid = qs.id
+                         JOIN {question_references} qr ON qr.component = 'mod_quiz' AND qr.questionarea = 'slot'
+                                                         AND qr.itemid = qs.id
                          JOIN {question_bank_entries} qbe ON qbe.id = qr.questionbankentryid
                          JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
                          JOIN {question} q ON q.id = qv.questionid
@@ -605,9 +622,9 @@ switch ($action) {
                          ORDER BY qs.slot ASC",
                         [$instance->id]
                     );
-                    if ($quizQuestions) {
+                    if ($quizquestions) {
                         $qs = [];
-                        foreach ($quizQuestions as $q) {
+                        foreach ($quizquestions as $q) {
                             $qs[] = [
                                 'id' => $q->id,
                                 'question' => strip_tags($q->questiontext ?? $q->name ?? ''),
@@ -618,7 +635,7 @@ switch ($action) {
                     }
                 } catch (Exception $e) {
                     try {
-                        $quizQuestions = $DB->get_records_sql(
+                        $quizquestions = $DB->get_records_sql(
                             "SELECT q.id, q.questiontext, q.name, q.qtype
                              FROM {quiz_slots} qs
                              JOIN {question} q ON q.id = qs.questionid
@@ -626,9 +643,9 @@ switch ($action) {
                              ORDER BY qs.slot ASC",
                             [$instance->id]
                         );
-                        if ($quizQuestions) {
+                        if ($quizquestions) {
                             $qs = [];
-                            foreach ($quizQuestions as $q) {
+                            foreach ($quizquestions as $q) {
                                 $qs[] = [
                                     'id' => $q->id,
                                     'question' => strip_tags($q->questiontext ?? $q->name ?? ''),
@@ -639,6 +656,7 @@ switch ($action) {
                         }
                     } catch (Exception $e2) {
                         // Skip quiz questions if query fails.
+                        unset($e2);
                     }
                 }
             }
@@ -648,46 +666,52 @@ switch ($action) {
                 try {
                     $pages = $DB->get_records('lesson_pages', ['lessonid' => $instance->id], 'ordering ASC', 'id, title, qtype');
                     if ($pages) {
-                        $pageList = [];
+                        $pagelist = [];
                         foreach ($pages as $p) {
-                            $pageList[] = ['title' => $p->title ?? '', 'type' => $p->qtype ?? ''];
+                            $pagelist[] = ['title' => $p->title ?? '', 'type' => $p->qtype ?? ''];
                         }
-                        $entry['pages'] = $pageList;
+                        $entry['pages'] = $pagelist;
                     }
                 } catch (Exception $e) {
                     // Skip if lesson_pages not available.
+                    unset($e);
                 }
             }
 
             if ($modname === 'book') {
                 $entry['description'] = !empty($instance->intro) ? strip_tags(substr($instance->intro, 0, 500)) : '';
                 try {
-                    $chapters = $DB->get_records('book_chapters', ['bookid' => $instance->id], 'pagenum ASC', 'id, title, subchapter');
+                    $chapterfields = 'id, title, subchapter';
+                    $chapters = $DB->get_records('book_chapters', ['bookid' => $instance->id], 'pagenum ASC', $chapterfields);
                     if ($chapters) {
-                        $chapterList = [];
+                        $chapterlist = [];
                         foreach ($chapters as $ch) {
-                            $chapterList[] = ['title' => $ch->title ?? '', 'subchapter' => !empty($ch->subchapter)];
+                            $chapterlist[] = ['title' => $ch->title ?? '', 'subchapter' => !empty($ch->subchapter)];
                         }
-                        $entry['chapters'] = $chapterList;
+                        $entry['chapters'] = $chapterlist;
                     }
                 } catch (Exception $e) {
                     // Skip if book_chapters not available.
+                    unset($e);
                 }
             }
 
-            if (in_array($modname, ['page', 'resource', 'url', 'forum', 'workshop', 'glossary', 'wiki', 'h5pactivity', 'scorm', 'lti'])) {
+            $othertypes = ['page', 'resource', 'url', 'forum', 'workshop', 'glossary', 'wiki', 'h5pactivity', 'scorm', 'lti'];
+            if (in_array($modname, $othertypes)) {
                 $entry['description'] = !empty($instance->intro) ? strip_tags(substr($instance->intro, 0, 500)) : '';
             }
 
-            $sectionNum = $cmod->sectionnum ?? null;
-            if ($sectionNum !== null) {
+            $sectionnum = $cmod->sectionnum ?? null;
+            if ($sectionnum !== null) {
                 try {
-                    $sectionRecord = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $sectionNum], 'name');
-                    if ($sectionRecord && !empty($sectionRecord->name)) {
-                        $entry['sectionName'] = format_string($sectionRecord->name);
+                    $sectionwhere = ['course' => $course->id, 'section' => $sectionnum];
+                    $sectionrecord = $DB->get_record('course_sections', $sectionwhere, 'name');
+                    if ($sectionrecord && !empty($sectionrecord->name)) {
+                        $entry['sectionName'] = format_string($sectionrecord->name);
                     }
                 } catch (Exception $e) {
                     // Skip if section name unavailable.
+                    unset($e);
                 }
             }
 
@@ -721,6 +745,7 @@ switch ($action) {
             }
         } catch (Exception $e) {
             // Essay Maker not installed — skip silently.
+            unset($e);
         }
 
         echo json_encode(['success' => true, 'modules' => $result]);
