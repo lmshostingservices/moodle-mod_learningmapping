@@ -32,7 +32,7 @@ define(['jquery'], function($) {
             var lastScannedModules = null;
 
             var defaultColumns = [
-                { id: 'col_elements', title: isVetFramework ? 'Elements & Performance Criteria' : 'Learning outcomes', group: 'unit', locked: true, width: 260 }
+                {id: 'col_elements', title: isVetFramework ? 'Elements & Performance Criteria' : 'Learning outcomes', group: 'unit', locked: true, width: 260}
             ];
 
             window.addEventListener('beforeunload', function(e) {
@@ -290,7 +290,7 @@ define(['jquery'], function($) {
                 var elements = [];
                 var currentElement = null;
 
-                var sections = { ke: [], pe: [], fs: [], ac: [] };
+                var sections = {ke: [], pe: [], fs: [], ac: []};
                 var currentSection = 'elements';
                 var inAssessmentRequirements = false;
                 var sectionHeaders = {
@@ -436,7 +436,7 @@ define(['jquery'], function($) {
                     }
                 });
 
-                return { elements: elements, sections: sections };
+                return {elements: elements, sections: sections};
             }
 
             /**
@@ -579,7 +579,7 @@ define(['jquery'], function($) {
                     url: ajaxUrl,
                     method: 'GET',
                     dataType: 'json',
-                    data: { action: 'scancourse', mappingid: mappingId, sesskey: sesskey },
+                    data: {action: 'scancourse', mappingid: mappingId, sesskey: sesskey},
                     success: function(resp) {
                         if (typeof resp === 'string') {
                             try {
@@ -803,7 +803,7 @@ define(['jquery'], function($) {
                 var currentGroup = null;
                 state.columns.forEach(function(col) {
                     if (!currentGroup || currentGroup.group !== col.group) {
-                        currentGroup = { group: col.group, columns: [], span: 0 };
+                        currentGroup = {group: col.group, columns: [], span: 0};
                         groups.push(currentGroup);
                     }
                     currentGroup.columns.push(col);
@@ -1211,7 +1211,7 @@ define(['jquery'], function($) {
                     rows.push([]);
                     rows.push(['ASSESSMENT CONDITIONS COMPLIANCE CHECKLIST']);
                     rows.push(['#', 'Assessment Condition', 'How Addressed', 'Evidence / Resources', 'Compliance Status', 'Notes']);
-                    var statusLabels = { met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed' };
+                    var statusLabels = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'};
                     state.acData.forEach(function(ac, idx) {
                         rows.push([
                             idx + 1,
@@ -1232,7 +1232,7 @@ define(['jquery'], function($) {
                     }).join(',') + '\r\n';
                 });
 
-                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
                 a.href = url;
@@ -1306,9 +1306,9 @@ define(['jquery'], function($) {
                     printHtml += '<p style="font-size:10px;color:#6b7280;margin-bottom:8px;">Assessment Conditions are system-level compliance requirements that apply to the overall assessment design  -  they are not mapped to individual activities.</p>';
                     printHtml += '<table style="margin-top:8px;">';
                     printHtml += '<tr><th style="width:30px;background:#eef2ff;">#</th><th style="background:#eef2ff;">Assessment Condition</th><th style="background:#eef2ff;width:18%;">How Addressed</th><th style="background:#eef2ff;width:18%;">Evidence / Resources</th><th style="background:#eef2ff;width:100px;">Status</th><th style="background:#eef2ff;width:15%;">Notes</th></tr>';
-                    var statusLabels = { met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed' };
-                    var statusColors = { met: '#166534', partial: '#92400e', not_met: '#991b1b', '': '#374151' };
-                    var statusBgs = { met: '#dcfce7', partial: '#fef9c3', not_met: '#fee2e2', '': '#f3f4f6' };
+                    var statusLabels = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'};
+                    var statusColors = {met: '#166534', partial: '#92400e', not_met: '#991b1b', '': '#374151'};
+                    var statusBgs = {met: '#dcfce7', partial: '#fef9c3', not_met: '#fee2e2', '': '#f3f4f6'};
                     state.acData.forEach(function(ac, idx) {
                         var s = ac.status || '';
                         printHtml += '<tr>';
@@ -1456,7 +1456,7 @@ notMetCount = 0;
                             html += '<td class="lm-ac-td lm-ac-td-condition"><div class="lm-ac-cell-view">' + escapeHtml(ac.text || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-addressed"><div class="lm-ac-cell-view">' + escapeHtml(ac.addressed || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-evidence"><div class="lm-ac-cell-view">' + escapeHtml(ac.evidence || '') + '</div></td>';
-                            var statusText = { met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed' }[ac.status || ''];
+                            var statusText = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'}[ac.status || ''];
                             html += '<td class="lm-ac-td lm-ac-td-status"><span class="lm-ac-status-pill lm-ac-status-' + (ac.status || 'pending') + '">' + escapeHtml(statusText) + '</span></td>';
                             html += '<td class="lm-ac-td lm-ac-td-notes"><div class="lm-ac-cell-view">' + escapeHtml(ac.notes || '') + '</div></td>';
                         }
@@ -1566,10 +1566,10 @@ notMetCount = 0;
                     var modules = lastScannedModules || [];
                     var payload = {
                         acData: state.acData.map(function(ac) {
- return { id: ac.id, text: ac.text || '' };
+ return {id: ac.id, text: ac.text || ''};
 }),
                         scannedModules: modules.map(function(m) {
-                            var mod = { modname: m.modname, name: m.name, topics: m.topics || [], questions: m.questions || [], activities: m.activities || [] };
+                            var mod = {modname: m.modname, name: m.name, topics: m.topics || [], questions: m.questions || [], activities: m.activities || []};
                             if (m.description) {
  mod.description = m.description;
 }
@@ -1857,7 +1857,7 @@ notMetCount = 0;
                  * manually-built mappings).  Find shaded heading rows whose titles
                  * match the section labels, then count their immediate children.
                  */
-                var sectionChildCounts = { ke: 0, pe: 0, fs: 0, ac: 0 };
+                var sectionChildCounts = {ke: 0, pe: 0, fs: 0, ac: 0};
                 var sectionHeadingIds = {};
                 var keTitles = ['knowledge evidence', 'required knowledge'];
                 var peTitles = ['performance evidence', 'required skills'];
@@ -1989,7 +1989,7 @@ notMetCount = 0;
                         url: ajaxUrl + '?action=fetchtga&mappingid=' + mappingId + '&sesskey=' + sesskey,
                         method: 'POST',
                         contentType: 'application/json',
-                        data: JSON.stringify({ unitCode: code }),
+                        data: JSON.stringify({unitCode: code}),
                         dataType: 'json',
                         timeout: 30000,
                         success: function(resp) {
@@ -2014,7 +2014,7 @@ notMetCount = 0;
                                 showToast(fetchMsg, 'success');
                                 var parsed = parseUnitDataFromPaste(resp.tgaText);
                                 if (parsed.elements.length > 0) {
-                                    state.unitData = { raw: resp.tgaText, parsed: parsed.elements, sections: parsed.sections };
+                                    state.unitData = {raw: resp.tgaText, parsed: parsed.elements, sections: parsed.sections};
                                     var doAutoParse = function() {
                                         buildRowsFromUnitData(parsed.elements, parsed.sections);
                                         var sectionMsg = [];
@@ -2100,12 +2100,12 @@ notMetCount = 0;
                         }
                         var buildOutcomeRows = function() {
                             state.rows = outcomes.map(function(outcome) {
-                                return { id: generateId(), title: outcome, isElement: false, isShaded: false, parentId: null };
+                                return {id: generateId(), title: outcome, isElement: false, isShaded: false, parentId: null};
                             });
                             state.cells = {};
                             state.coverage = {};
                             state.acData = [];
-                            state.unitData = { raw: text, outcomes: outcomes };
+                            state.unitData = {raw: text, outcomes: outcomes};
                             state.dirty = true;
                             renderTable();
                             renderACTable();
@@ -2133,7 +2133,7 @@ notMetCount = 0;
                         showToast('Could not parse any elements. Check the format.', 'error');
                         return;
                     }
-                    state.unitData = { raw: text, parsed: parsed.elements, sections: parsed.sections };
+                    state.unitData = {raw: text, parsed: parsed.elements, sections: parsed.sections};
                     var doParse = function() {
                         buildRowsFromUnitData(parsed.elements, parsed.sections);
                         var sectionMsg = [];
@@ -2351,7 +2351,7 @@ notMetCount = 0;
                         };
                     }),
                     columns: state.columns.map(function(c) {
-                        return { id: c.id, title: c.title, group: c.group || 'custom' };
+                        return {id: c.id, title: c.title, group: c.group || 'custom'};
                     }),
                     cells: state.cells,
                     scannedModules: (modules || []).map(function(m) {
@@ -2640,25 +2640,25 @@ notMetCount = 0;
 
             // Master map: modname -> { title, group } for auto-column creation
             var ACTIVITY_COL_DEFS = {
-                contentcreator:       { title: 'Content Creator', group: 'learning' },
-                aiactivities:         { title: 'Learning Activities', group: 'learning' },
-                aiknowledgecheck:     { title: 'Knowledge Check', group: 'assessment' },
-                essaymaker:           { title: 'Quiz', group: 'assessment' },
-                practicalassessment:  { title: 'Practical Assessment', group: 'assessment' },
-                assign:               { title: 'Assignments', group: 'assessment' },
-                quiz:             { title: 'Quiz', group: 'assessment' },
-                lesson:           { title: 'Lessons', group: 'learning' },
-                book:             { title: 'Books', group: 'learning' },
-                page:             { title: 'Resources', group: 'learning' },
-                resource:         { title: 'Resources', group: 'learning' },
-                url:              { title: 'Resources', group: 'learning' },
-                forum:            { title: 'Forums', group: 'learning' },
-                workshop:         { title: 'Workshops', group: 'assessment' },
-                glossary:         { title: 'Resources', group: 'learning' },
-                wiki:             { title: 'Resources', group: 'learning' },
-                h5pactivity:      { title: 'Resources', group: 'learning' },
-                scorm:            { title: 'SCORM', group: 'learning' },
-                lti:              { title: 'Resources', group: 'learning' }
+                contentcreator:       {title: 'Content Creator', group: 'learning'},
+                aiactivities:         {title: 'Learning Activities', group: 'learning'},
+                aiknowledgecheck:     {title: 'Knowledge Check', group: 'assessment'},
+                essaymaker:           {title: 'Quiz', group: 'assessment'},
+                practicalassessment:  {title: 'Practical Assessment', group: 'assessment'},
+                assign:               {title: 'Assignments', group: 'assessment'},
+                quiz:             {title: 'Quiz', group: 'assessment'},
+                lesson:           {title: 'Lessons', group: 'learning'},
+                book:             {title: 'Books', group: 'learning'},
+                page:             {title: 'Resources', group: 'learning'},
+                resource:         {title: 'Resources', group: 'learning'},
+                url:              {title: 'Resources', group: 'learning'},
+                forum:            {title: 'Forums', group: 'learning'},
+                workshop:         {title: 'Workshops', group: 'assessment'},
+                glossary:         {title: 'Resources', group: 'learning'},
+                wiki:             {title: 'Resources', group: 'learning'},
+                h5pactivity:      {title: 'Resources', group: 'learning'},
+                scorm:            {title: 'SCORM', group: 'learning'},
+                lti:              {title: 'Resources', group: 'learning'}
             };
 
             /**
@@ -2676,7 +2676,7 @@ notMetCount = 0;
                     aiknowledgecheck: 'col_kc',
                     essaymaker:       'col_em'
                 };
-                var LEGACY_IDS = { col_cc: true, col_la: true, col_kc: true, col_em: true };
+                var LEGACY_IDS = {col_cc: true, col_la: true, col_kc: true, col_em: true};
 
                 // Build fast-lookup maps of existing columns
                 var colByCmid = {}; // Cmid (number|string) -> column object
@@ -2778,7 +2778,7 @@ notMetCount = 0;
                     state.dirty = true;
                     save();
                 }
-                return { added: added, removed: removed };
+                return {added: added, removed: removed};
             }
 
             // Kept for backward compatibility  -  delegates to syncColumnsForModules
@@ -2835,27 +2835,27 @@ notMetCount = 0;
              */
             function getModuleIcon(modname) {
                 var icons = {
-                    contentcreator: { icon: 'CC', color: '#6366f1' },
-                    aiactivities: { icon: 'LA', color: '#10b981' },
-                    aiknowledgecheck: { icon: 'KC', color: '#f59e0b' },
-                    essaymaker: { icon: 'AQ', color: '#ef4444' },
-                    practicalassessment: { icon: 'PA', color: '#0d9488' },
-                    assign: { icon: 'AS', color: '#8b5cf6' },
-                    quiz: { icon: 'QZ', color: '#ec4899' },
-                    lesson: { icon: 'LS', color: '#14b8a6' },
-                    book: { icon: 'BK', color: '#0ea5e9' },
-                    page: { icon: 'PG', color: '#64748b' },
-                    resource: { icon: 'FL', color: '#78716c' },
-                    url: { icon: 'URL', color: '#0284c7' },
-                    forum: { icon: 'FM', color: '#d97706' },
-                    workshop: { icon: 'WS', color: '#7c3aed' },
-                    glossary: { icon: 'GL', color: '#059669' },
-                    wiki: { icon: 'WK', color: '#4f46e5' },
-                    h5pactivity: { icon: 'H5', color: '#0891b2' },
-                    scorm: { icon: 'SC', color: '#b45309' },
-                    lti: { icon: 'LT', color: '#6d28d9' }
+                    contentcreator: {icon: 'CC', color: '#6366f1'},
+                    aiactivities: {icon: 'LA', color: '#10b981'},
+                    aiknowledgecheck: {icon: 'KC', color: '#f59e0b'},
+                    essaymaker: {icon: 'AQ', color: '#ef4444'},
+                    practicalassessment: {icon: 'PA', color: '#0d9488'},
+                    assign: {icon: 'AS', color: '#8b5cf6'},
+                    quiz: {icon: 'QZ', color: '#ec4899'},
+                    lesson: {icon: 'LS', color: '#14b8a6'},
+                    book: {icon: 'BK', color: '#0ea5e9'},
+                    page: {icon: 'PG', color: '#64748b'},
+                    resource: {icon: 'FL', color: '#78716c'},
+                    url: {icon: 'URL', color: '#0284c7'},
+                    forum: {icon: 'FM', color: '#d97706'},
+                    workshop: {icon: 'WS', color: '#7c3aed'},
+                    glossary: {icon: 'GL', color: '#059669'},
+                    wiki: {icon: 'WK', color: '#4f46e5'},
+                    h5pactivity: {icon: 'H5', color: '#0891b2'},
+                    scorm: {icon: 'SC', color: '#b45309'},
+                    lti: {icon: 'LT', color: '#6d28d9'}
                 };
-                return icons[modname] || { icon: modname.substring(0, 2).toUpperCase(), color: '#6b7280' };
+                return icons[modname] || {icon: modname.substring(0, 2).toUpperCase(), color: '#6b7280'};
             }
 
             /**
