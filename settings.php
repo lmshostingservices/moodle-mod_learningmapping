@@ -17,7 +17,7 @@
 /**
  * AI Mapping - Admin settings
  *
- * Note: Site ID and API Key are managed via AI Grader Central Config (local_aiconfig).
+ * Note: Site ID and API Key are managed via LMS Labs Central Config (local_aiconfig).
  * These fallback settings are only used if Central Config is not installed.
  *
  * @package    mod_learningmapping
@@ -37,7 +37,7 @@ if ($hassiteconfig) {
             '',
             '<div style="padding: 12px; background: #ecfdf5; border: 1px solid #10b981; ' .
             'border-radius: 8px; margin-bottom: 16px;">' .
-            '<strong style="color: #047857;">AI Grader Central Config is installed.</strong><br>' .
+            '<strong style="color: #047857;">LMS Labs Central Config is installed.</strong><br>' .
             'Site ID and API Key are managed centrally. ' .
             '<a href="' . $centralconfigurl->out() . '">Configure Central Settings</a>' .
             '</div>'
@@ -48,8 +48,8 @@ if ($hassiteconfig) {
             '',
             '<div style="padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; ' .
             'border-radius: 8px; margin-bottom: 16px;">' .
-            '<strong style="color: #b45309;">Recommended: Install AI Grader Central Config</strong><br>' .
-            'Configure Site ID and API Key once for all AI Grader plugins. ' .
+            '<strong style="color: #b45309;">Recommended: Install LMS Labs Central Config</strong><br>' .
+            'Configure Site ID and API Key once for all LMS Labs plugins. ' .
             '<a href="https://lms-labs.com/docs/ai-central-config" target="_blank">Learn more</a>' .
             '</div>'
         ));

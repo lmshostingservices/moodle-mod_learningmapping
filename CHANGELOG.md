@@ -1,5 +1,11 @@
 # AI Mapping
 
+## [1.1.2] - 2026-12-09
+
+### Changed
+- Declares the supported Moodle versions (4.0 to 5.3), so the plugins overview shows the range. Also tested against Moodle 5.3 in the plugin checks.
+- Settings and messages now say LMS Labs instead of the old AI Grader name. Nothing changes for teachers or learners.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed
