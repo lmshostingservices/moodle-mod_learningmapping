@@ -116,7 +116,7 @@ switch ($action) {
             echo json_encode([
                 'ok' => false,
                 'error' => 'Plugin not configured: Missing Site ID or API Key. ' .
-                    'Go to Site admin > Plugins > AI Grader Central Config.',
+                    'Go to Site admin > Plugins > LMS Labs Central Config.',
             ]);
             break;
         }

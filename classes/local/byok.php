@@ -22,7 +22,7 @@ namespace mod_learningmapping\local;
  * A port of the LMS Labs /api/generate-learningmapping (and its /start + /api/jobs pair),
  * /api/analyse-assessment-conditions and /api/clean-tga-paste services: the same prompts for every
  * framework, the same clean-up of the AI's answer and the same responses, run through the shared engine
- * in AI Grader Central Config (local_aiconfig 1.1.0+). Course data goes from this site straight to the
+ * in LMS Labs Central Config (local_aiconfig 1.1.0+). Course data goes from this site straight to the
  * site's AI provider; nothing is sent to LMS Labs and no credits are spent. The prompts are generated
  * from the service source and checked word for word against it.
  *

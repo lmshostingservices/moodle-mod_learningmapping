@@ -33,7 +33,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component  = 'mod_learningmapping';
-$plugin->version    = 2026120100;
+$plugin->version    = 2026120900;
 $plugin->requires   = 2022041900;
+$plugin->supported  = [400, 503];
 $plugin->maturity   = MATURITY_STABLE;
-$plugin->release    = '1.1.1';
+$plugin->release    = '1.1.2';
