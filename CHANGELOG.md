@@ -3,6 +3,8 @@
 ## [1.1.2] - 2026-12-09
 
 ### Changed
+- Privacy: the unit and course details sent to lms-labs.com when a teacher fetches a unit or runs AI Analyse are now declared in the privacy provider. No learner data is sent.
+- README rewritten to describe what the plugin does, its requirements, credits and privacy.
 - Declares the supported Moodle versions (4.0 to 5.3), so the plugins overview shows the range. Also tested against Moodle 5.3 in the plugin checks.
 - Settings and messages now say LMS Labs instead of the old AI Grader name. Nothing changes for teachers or learners.
 
