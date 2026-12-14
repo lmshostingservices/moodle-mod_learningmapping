@@ -1,5 +1,12 @@
 # AI Mapping
 
+## [1.1.3] - 2026-12-14
+
+### Fixed
+- Security: checking on a running AI Analyse now needs the same "Manage AI Mapping" permission as starting one, so only people who may run the analysis can read its result.
+- Security: the credit balance check sends the Site ID and API key in request headers instead of the web address, so they are no longer written to web server or proxy logs.
+- Nothing to do after upgrading.
+
 ## [1.1.2] - 2026-12-09
 
 ### Changed

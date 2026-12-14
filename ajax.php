@@ -120,13 +120,12 @@ switch ($action) {
             ]);
             break;
         }
-        $url = $apibase . '/api/credits?' . http_build_query([
-            'siteId' => $siteid,
-            'apiKey' => $apikey,
-        ], '', '&');
+        // The Site ID and API key go in request headers, not the address, so they are not
+        // written to web server or proxy logs.
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 15]);
-        $response = $curl->get($url);
+        $curl->setHeader(['X-Site-Id: ' . $siteid, 'X-API-Key: ' . $apikey, 'Accept: application/json']);
+        $response = $curl->get($apibase . '/api/credits');
         $httpcode = $curl->get_info()['http_code'] ?? 0;
         if ($httpcode >= 200 && $httpcode < 300) {
             $result = json_decode($response, true);
@@ -275,6 +274,8 @@ switch ($action) {
 
     // ASYNC POLL: Check background job status.
     case 'poll_job':
+        // Only people who may run the analysis may read its result.
+        require_capability('mod/learningmapping:manage', $context);
         $jobid = required_param('jobId', PARAM_ALPHANUMEXT);
         \core\session\manager::write_close();
         $local = \mod_learningmapping\local\byok::poll($jobid);
