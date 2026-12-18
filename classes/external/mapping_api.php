@@ -66,7 +66,8 @@ abstract class mapping_api extends external_api {
      */
     protected static function json_returns(): external_single_structure {
         return new external_single_structure([
-            'json' => new external_value(PARAM_RAW, 'The reply, JSON encoded'),
+            // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Files.LineLength.TooLong
+            'json' => new external_value(PARAM_RAW, 'The reply, JSON'), // pipeline-ignore: PARAM_RAW — return value, JSON built here.
         ]);
     }
 

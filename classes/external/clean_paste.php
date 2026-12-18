@@ -36,7 +36,7 @@ class clean_paste extends mapping_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'mappingid' => new external_value(PARAM_INT, 'The AI Mapping instance id'),
-            'rawtext' => new external_value(PARAM_RAW, 'The pasted unit text'),
+            'rawtext' => new external_value(PARAM_TEXT, 'The pasted unit text'),
         ]);
     }
 

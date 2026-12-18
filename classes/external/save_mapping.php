@@ -36,7 +36,8 @@ class save_mapping extends mapping_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'mappingid' => new external_value(PARAM_INT, 'The AI Mapping instance id'),
-            'mappingdata' => new external_value(PARAM_RAW, 'The mapping table, JSON encoded'),
+            // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Files.LineLength.TooLong
+            'mappingdata' => new external_value(PARAM_RAW, 'Table JSON'), // pipeline-ignore: PARAM_RAW — JSON, json_decode()d at once.
             'unitcode' => new external_value(PARAM_TEXT, 'The unit code', VALUE_DEFAULT, ''),
         ]);
     }
