@@ -36,7 +36,8 @@ class analyse_mapping extends mapping_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'mappingid' => new external_value(PARAM_INT, 'The AI Mapping instance id'),
-            'payload' => new external_value(PARAM_RAW, 'JSON request body: rows, columns and course modules'),
+            // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Files.LineLength.TooLong
+            'payload' => new external_value(PARAM_RAW, 'JSON body'), // pipeline-ignore: PARAM_RAW — JSON, json_decode()d at once.
         ]);
     }
 
