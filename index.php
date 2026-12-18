@@ -30,6 +30,10 @@ $course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
 require_login($course);
 $context = context_course::instance($course->id);
 
+$event = \mod_learningmapping\event\course_module_instance_list_viewed::create(['context' => $context]);
+$event->add_record_snapshot('course', $course);
+$event->trigger();
+
 $PAGE->set_url('/mod/learningmapping/index.php', ['id' => $id]);
 $PAGE->set_title(format_string($course->fullname) . ': ' . get_string('modulenameplural', 'learningmapping'));
 $PAGE->set_heading(format_string($course->fullname));

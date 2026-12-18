@@ -1,5 +1,15 @@
 # AI Mapping
 
+## [1.2.0] - 2026-12-18
+
+### Changed
+- The editor now talks to Moodle through Moodle web services (external functions) instead of its own ajax.php page. Every call checks the "Manage AI Mapping" permission in the activity. Nothing changes for teachers.
+- The plugin settings no longer show a price or a "Buy Credits" link. They explain what uses LMS Labs credits instead.
+- Opening an AI Mapping activity is now logged ("Course module viewed"), and "View" can be used as an activity completion condition. Opening the list of AI Mappings in a course is logged too.
+- Settings, the loading screen, server errors and the editor's messages and confirmations are now language strings, so they can be translated.
+- Needs Moodle 4.2 or later (was 4.0).
+- Nothing to do after upgrading.
+
 ## [1.1.3] - 2026-12-14
 
 ### Fixed

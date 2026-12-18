@@ -49,7 +49,6 @@ class generator {
     public static function native_generate(int $cmid, array $brief): string {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
-        require_once($CFG->dirroot . '/mod/learningmapping/classes/manifest_storage.php');
         $cm = get_coursemodule_from_id('learningmapping', $cmid, 0, false, MUST_EXIST);
         $instance = $DB->get_record('learningmapping', ['id' => $cm->instance], '*', MUST_EXIST);
         $unit = $DB->get_record('local_aicoursebuilder_unit', ['courseid' => $cm->course], 'programid', MUST_EXIST);
@@ -102,7 +101,6 @@ class generator {
     public static function native_status(int $cmid, string $jobid): array {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
-        require_once($CFG->dirroot . '/mod/learningmapping/classes/manifest_storage.php');
         $cm = get_coursemodule_from_id('learningmapping', $cmid, 0, false, MUST_EXIST);
         $instance = $DB->get_record('learningmapping', ['id' => $cm->instance], '*', MUST_EXIST);
         $poll = \mod_learningmapping\local\byok::poll($jobid)
@@ -188,8 +186,7 @@ class generator {
      * @return void
      */
     public static function native_save_result(int $cmid, array $result): void {
-        global $CFG, $DB;
-        require_once($CFG->dirroot . '/mod/learningmapping/classes/manifest_storage.php');
+        global $DB;
         $cm = get_coursemodule_from_id('learningmapping', $cmid, 0, false, MUST_EXIST);
         $instance = $DB->get_record('learningmapping', ['id' => $cm->instance], '*', MUST_EXIST);
         $saved = json_decode(\mod_learningmapping\manifest_storage::decompress($instance->mappingdata ?? '') ?? '', true);

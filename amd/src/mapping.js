@@ -1,3 +1,18 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 /**
  * Learning Mapping grid editor.
  *
@@ -10,11 +25,134 @@
 /* eslint-disable max-len, block-scoped-var, camelcase, promise/catch-or-return, promise/always-return, no-redeclare,
    no-unused-vars, complexity, no-empty, no-loop-func, max-depth, no-nested-ternary */
 
-define(['jquery'], function($) {
-    return {
-        init: function(mappingId, courseId, unitCode, savedDataStr, canManage, sesskey, framework, byok) {
+define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Ajax, Str, Notification) {
 
-            var ajaxUrl = M.cfg.wwwroot + '/mod/learningmapping/ajax.php';
+    /** @type {string[]} Language strings the editor shows in messages. */
+    var STRING_KEYS = [
+        'js_accessdenied',
+        'js_acdone',
+        'js_acfailed',
+        'js_activitiesfound',
+        'js_addrowsoutcomes',
+        'js_addrowsvet',
+        'js_aidone',
+        'js_aidonecovered',
+        'js_aifailed',
+        'js_analyse',
+        'js_badcredentials',
+        'js_columnadded',
+        'js_columnsadded',
+        'js_columnsremoved',
+        'js_columnsrenamed',
+        'js_confirmcredits',
+        'js_confirmnobalance',
+        'js_confirmownai',
+        'js_creditsafter',
+        'js_creditsshort',
+        'js_csvexported',
+        'js_elementsread',
+        'js_enterunitcode',
+        'js_fetched',
+        'js_fetchedac',
+        'js_fetchfailed',
+        'js_invalidresponse',
+        'js_lastcolumn',
+        'js_networkerror',
+        'js_noelements',
+        'js_nooutcomes',
+        'js_notenoughcredits',
+        'js_onlyempty',
+        'js_outcomerows',
+        'js_pasteoutcomesfirst',
+        'js_pasteunitfirst',
+        'js_proceed',
+        'js_remove',
+        'js_removecolumn',
+        'js_removecolumnconfirm',
+        'js_removerow',
+        'js_removerowconfirm',
+        'js_replace',
+        'js_replacefetched',
+        'js_replaceoutcomes',
+        'js_replaceparsed',
+        'js_replacerows',
+        'js_requestfailed',
+        'js_runanalysis',
+        'js_saved',
+        'js_savefailed',
+        'js_scanfailed',
+        'js_scanfailedai',
+        'js_scannodata',
+        'js_unknownerror'
+    ];
+
+    /** @type {Object} Loaded language strings by key. */
+    var strings = {};
+
+    /**
+     * A loaded language string, with its {$a} placeholders filled.
+     *
+     * @param {string} key String identifier.
+     * @param {*} a Placeholder value, or an object for {$a->name} placeholders.
+     * @returns {string}
+     */
+    function str(key, a) {
+        var text = strings[key] || key;
+        if (a !== undefined && a !== null) {
+            if (typeof a === 'object') {
+                Object.keys(a).forEach(function(name) {
+                    text = text.split('{$a->' + name + '}').join(String(a[name]));
+                });
+            } else {
+                text = text.split('{$a}').join(String(a));
+            }
+        }
+        return text;
+    }
+
+    /**
+     * Start the editor.
+     *
+     * @param {number} mappingId The AI Mapping instance id.
+     * @param {number} courseId The course id.
+     * @param {string} unitCode The saved unit code.
+     * @param {string|null} savedDataStr The saved mapping table, JSON encoded; null to read it from the page.
+     * @param {boolean} canManage Whether the user may edit the mapping.
+     * @param {string} sesskey Unused, kept for the call signature.
+     * @param {string} framework The curriculum framework.
+     * @param {boolean} byok Whether AI runs on the site's own AI.
+     */
+    var start = function(mappingId, courseId, unitCode, savedDataStr, canManage, sesskey, framework, byok) {
+            if (savedDataStr === null || savedDataStr === undefined) {
+                var appNode = document.getElementById('lm-app');
+                savedDataStr = appNode ? (appNode.getAttribute('data-saveddata') || '') : '';
+            }
+
+            /**
+             * Call one of the plugin's external functions.
+             *
+             * Replies that carry a JSON document are decoded. Failures are passed to the error
+             * handler in the shape the editor's handlers read: {status, responseText}.
+             *
+             * @param {string} name Function name without the mod_learningmapping_ prefix.
+             * @param {Object} args Arguments, without the mapping id.
+             * @param {Function} success Called with the reply.
+             * @param {Function} error Called with {status, responseText}.
+             */
+            function callService(name, args, success, error) {
+                args.mappingid = mappingId;
+                Ajax.call([{methodname: 'mod_learningmapping_' + name, args: args}])[0].then(function(resp) {
+                    var reply = resp;
+                    if (resp && typeof resp.json === 'string') {
+                        reply = JSON.parse(resp.json);
+                    }
+                    success(reply);
+                }).catch(function(ex) {
+                    var message = (ex && (ex.message || ex.error)) || str('js_requestfailed');
+                    error({status: 0, responseText: JSON.stringify({error: message})});
+                });
+            }
+
             var isVetFramework = !framework || framework === 'vet';
             var state = {
                 unitCode: unitCode || '',
@@ -541,32 +679,25 @@ define(['jquery'], function($) {
                     }
                 };
 
-                $.ajax({
-                    url: ajaxUrl + '?action=save&mappingid=' + mappingId + '&sesskey=' + sesskey,
-                    method: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify(payload),
-                    success: function(resp) {
+                callService('save_mapping', {mappingdata: JSON.stringify(payload.mappingdata), unitcode: payload.unitCode || ''}, function(resp) {
                         if (resp && (resp.success || resp.ok)) {
                             state.dirty = false;
                             state.saving = false;
                             updateSaveButton();
-                            showToast('Mapping saved successfully', 'success');
+                            showToast(str('js_saved'), 'success');
                             if (callback) {
  callback();
 }
                         } else {
                             state.saving = false;
                             updateSaveButton();
-                            showToast('Save failed: ' + (resp && resp.error ? resp.error : 'unknown error'), 'error');
+                            showToast(str('js_savefailed', resp && resp.error ? resp.error : str('js_unknownerror')), 'error');
                         }
-                    },
-                    error: function() {
+                    }, function() {
                         state.saving = false;
                         updateSaveButton();
-                        showToast('Failed to save mapping', 'error');
-                    }
-                });
+                        showToast(str('js_savefailed', str('js_unknownerror')), 'error');
+                    });
             }
 
             /**
@@ -575,17 +706,12 @@ define(['jquery'], function($) {
              * @param {*} errorCallback The error callback.
              */
             function scanCourse(callback, errorCallback) {
-                $.ajax({
-                    url: ajaxUrl,
-                    method: 'GET',
-                    dataType: 'json',
-                    data: {action: 'scancourse', mappingid: mappingId, sesskey: sesskey},
-                    success: function(resp) {
+                callService('scan_course', {}, function(resp) {
                         if (typeof resp === 'string') {
                             try {
  resp = JSON.parse(resp);
 } catch (e) {
-                                showToast('Invalid scan response from server', 'error');
+                                showToast(str('js_invalidresponse'), 'error');
                                 if (errorCallback) {
  errorCallback();
 }
@@ -603,14 +729,13 @@ define(['jquery'], function($) {
  errorCallback();
 }
                         } else {
-                            showToast('Scan returned no data', 'error');
+                            showToast(str('js_scannodata'), 'error');
                             if (errorCallback) {
  errorCallback();
 }
                         }
-                    },
-                    error: function(xhr) {
-                        var msg = 'Failed to scan course modules';
+                    }, function(xhr) {
+                        var msg = str('js_scanfailed');
                         try {
                             var r = JSON.parse(xhr.responseText);
                             if (r && r.error) {
@@ -618,19 +743,18 @@ define(['jquery'], function($) {
 }
                         } catch (e) {
                             if (xhr.status === 403) {
- msg = 'Access denied  -  you may need to log in again';
+ msg = str('js_accessdenied');
 } else if (xhr.status === 0) {
- msg = 'Network error  -  check your connection';
+ msg = str('js_networkerror');
 } else {
- msg = 'Scan failed (HTTP ' + xhr.status + ')';
+ msg = str('js_scanfailed');
 }
                         }
                         showToast(msg, 'error');
                         if (errorCallback) {
  errorCallback();
 }
-                    }
-                });
+                    });
             }
 
             /**
@@ -1035,9 +1159,9 @@ define(['jquery'], function($) {
 
                 $(table).on('click', '.lm-remove-row-btn', function() {
                     var rowId = this.getAttribute('data-row-id');
-                    showConfirm('Remove this row and all its sub-rows?', {
-                        title: 'Remove Row',
-                        confirmText: 'Remove',
+                    showConfirm(str('js_removerowconfirm'), {
+                        title: str('js_removerow'),
+                        confirmText: str('js_remove'),
                         type: 'danger'
                     }).then(function(ok) {
                         if (ok) {
@@ -1090,12 +1214,12 @@ define(['jquery'], function($) {
  return;
 }
                     if (state.columns.length <= 1) {
-                        showToast('Cannot remove the last column', 'error');
+                        showToast(str('js_lastcolumn'), 'error');
                         return;
                     }
-                    showConfirm('Remove column "' + col.title + '" and all its data?', {
-                        title: 'Remove Column',
-                        confirmText: 'Remove',
+                    showConfirm(str('js_removecolumnconfirm', col.title), {
+                        title: str('js_removecolumn'),
+                        confirmText: str('js_remove'),
                         type: 'danger'
                     }).then(function(ok) {
                         if (ok) {
@@ -1172,7 +1296,7 @@ define(['jquery'], function($) {
                     close();
                     renderTable();
                     updateSaveButton();
-                    showToast('Column "' + title + '" added', 'success');
+                    showToast(str('js_columnadded', title), 'success');
                 });
 
                 titleInput.addEventListener('keydown', function(e) {
@@ -1239,7 +1363,7 @@ define(['jquery'], function($) {
                 a.download = 'learning_assessment_mapping' + (state.unitCode ? '_' + state.unitCode : '') + '.csv';
                 a.click();
                 URL.revokeObjectURL(url);
-                showToast('CSV exported', 'success');
+                showToast(str('js_csvexported'), 'success');
             }
 
             /**
@@ -1596,15 +1720,9 @@ notMetCount = 0;
                         unitCode: state.unitCode || ''
                     };
 
-                    $.ajax({
-                        url: ajaxUrl + '?action=analyseac&mappingid=' + mappingId + '&sesskey=' + sesskey,
-                        method: 'POST',
-                        contentType: 'application/json',
-                        data: JSON.stringify(payload),
-                        timeout: 90000,
-                        success: function(resp) {
+                    callService('analyse_conditions', {payload: JSON.stringify(payload)}, function(resp) {
                             if (!resp || !resp.ok) {
-                                showToast((resp && resp.error) || 'AI analysis of assessment conditions failed', 'error');
+                                showToast((resp && resp.error) || str('js_acfailed'), 'error');
                                 renderACTable();
                                 return;
                             }
@@ -1630,10 +1748,9 @@ notMetCount = 0;
                             renderACTable();
                             updateSaveButton();
                             updateStats();
-                            showToast('Assessment conditions analysed  -  review and save', 'success');
-                        },
-                        error: function(xhr) {
-                            var msg = 'AI analysis failed';
+                            showToast(str('js_acdone'), 'success');
+                        }, function(xhr) {
+                            var msg = str('js_aifailed');
                             try {
                                 var r = JSON.parse(xhr.responseText);
                                 if (r && r.error) {
@@ -1641,17 +1758,16 @@ notMetCount = 0;
 }
                             } catch (e) {
                                 if (xhr.status === 402) {
- msg = 'Not enough credits for AI analysis (30 credits required)';
+ msg = str('js_notenoughcredits');
 } else if (xhr.status === 401) {
- msg = 'Invalid API credentials  -  check Site Admin configuration';
+ msg = str('js_badcredentials');
 } else if (xhr.status === 0) {
- msg = 'Network error  -  check your connection';
+ msg = str('js_networkerror');
 }
                             }
                             showToast(msg, 'error');
                             renderACTable();
-                        }
-                    });
+                        });
                 });
 
                 $(wrap).on('keydown', '.lm-ac-cell-edit', function(e) {
@@ -1977,7 +2093,7 @@ notMetCount = 0;
                     var codeInput = document.getElementById('lm-tga-code-input');
                     var code = codeInput.value.trim().toUpperCase();
                     if (!code) {
-                        showToast('Enter a unit code first (e.g. BSBTEC201)', 'error');
+                        showToast(str('js_enterunitcode'), 'error');
                         codeInput.focus();
                         return;
                     }
@@ -1985,21 +2101,14 @@ notMetCount = 0;
                     var origHtml = btn.innerHTML;
                     btn.disabled = true;
                     btn.innerHTML = '<span class="lm-spinner"></span> Fetching...';
-                    $.ajax({
-                        url: ajaxUrl + '?action=fetchtga&mappingid=' + mappingId + '&sesskey=' + sesskey,
-                        method: 'POST',
-                        contentType: 'application/json',
-                        data: JSON.stringify({unitCode: code}),
-                        dataType: 'json',
-                        timeout: 30000,
-                        success: function(resp) {
+                    callService('fetch_unit', {unitcode: code}, function(resp) {
                             btn.disabled = false;
                             btn.innerHTML = origHtml;
                             if (typeof resp === 'string') {
                                 try {
  resp = JSON.parse(resp);
 } catch (e) {
-                                    showToast('Invalid response from server', 'error');
+                                    showToast(str('js_invalidresponse'), 'error');
                                     return;
                                 }
                             }
@@ -2007,9 +2116,10 @@ notMetCount = 0;
                                 document.getElementById('lm-tga-paste').value = resp.tgaText;
                                 state.unitCode = resp.code || code;
                                 var summ = resp.summary || {};
-                                var fetchMsg = 'Fetched ' + (resp.code || code) + ': ' + (summ.elements || 0) + ' elements, ' + (summ.pcs || 0) + ' PCs, ' + (summ.ke || 0) + ' KE, ' + (summ.pe || 0) + ' PE, ' + (summ.fs || 0) + ' FS';
+                                var fetchMsg = str('js_fetched', {code: resp.code || code, elements: summ.elements || 0, pcs: summ.pcs || 0,
+                                    ke: summ.ke || 0, pe: summ.pe || 0, fs: summ.fs || 0});
                                 if (summ.ac) {
- fetchMsg += ', ' + summ.ac + ' AC';
+ fetchMsg += ', ' + str('js_fetchedac', summ.ac);
 }
                                 showToast(fetchMsg, 'success');
                                 var parsed = parseUnitDataFromPaste(resp.tgaText);
@@ -2030,7 +2140,7 @@ notMetCount = 0;
                                         if (parsed.sections.ac && parsed.sections.ac.length) {
  sectionMsg.push(parsed.sections.ac.length + ' AC');
 }
-                                        var msg = parsed.elements.length + ' elements parsed';
+                                        var msg = str('js_elementsread', parsed.elements.length);
                                         if (sectionMsg.length) {
  msg += ' + ' + sectionMsg.join(', ');
 }
@@ -2041,9 +2151,9 @@ notMetCount = 0;
                                         updateSaveButton();
                                     };
                                     if (state.rows.length > 0) {
-                                        showConfirm('This will replace all existing rows with the fetched data.', {
-                                            title: 'Replace Existing Rows?',
-                                            confirmText: 'Replace',
+                                        showConfirm(str('js_replacefetched'), {
+                                            title: str('js_replacerows'),
+                                            confirmText: str('js_replace'),
                                             type: 'warning'
                                         }).then(function(ok) {
                                             if (ok) {
@@ -2057,13 +2167,12 @@ notMetCount = 0;
                                     renderApp();
                                 }
                             } else {
-                                showToast(resp.error || 'Failed to fetch unit data', 'error');
+                                showToast(resp.error || str('js_fetchfailed'), 'error');
                             }
-                        },
-                        error: function(xhr) {
+                        }, function(xhr) {
                             btn.disabled = false;
                             btn.innerHTML = origHtml;
-                            var msg = 'Failed to fetch from TGA';
+                            var msg = str('js_fetchfailed');
                             try {
                                 var r = JSON.parse(xhr.responseText);
                                 if (r && r.error) {
@@ -2071,8 +2180,7 @@ notMetCount = 0;
 }
                             } catch (e) {}
                             showToast(msg, 'error');
-                        }
-                    });
+                        });
                 });
 
                 $('#lm-tga-code-input').on('keydown', function(e) {
@@ -2085,7 +2193,7 @@ notMetCount = 0;
                 $('#lm-parse-tga-btn').on('click', function() {
                     var text = document.getElementById('lm-tga-paste').value.trim();
                     if (!text) {
-                        showToast(isVetFramework ? 'Please paste TGA unit data first' : 'Please paste curriculum outcomes first', 'error');
+                        showToast(isVetFramework ? str('js_pasteunitfirst') : str('js_pasteoutcomesfirst'), 'error');
                         return;
                     }
                     if (!isVetFramework) {
@@ -2095,7 +2203,7 @@ notMetCount = 0;
  return line.length > 0;
 }).slice(0, 250);
                         if (!outcomes.length) {
-                            showToast('Could not find any curriculum outcomes. Put one outcome on each line.', 'error');
+                            showToast(str('js_nooutcomes'), 'error');
                             return;
                         }
                         var buildOutcomeRows = function() {
@@ -2111,12 +2219,12 @@ notMetCount = 0;
                             renderACTable();
                             updateStats();
                             updateSaveButton();
-                            showToast(outcomes.length + ' outcome rows created', 'success');
+                            showToast(str('js_outcomerows', outcomes.length), 'success');
                         };
                         if (state.rows.length > 0) {
-                            showConfirm('This will replace all existing rows with pasted curriculum outcomes.', {
-                                title: 'Replace Existing Rows?',
-                                confirmText: 'Replace',
+                            showConfirm(str('js_replaceoutcomes'), {
+                                title: str('js_replacerows'),
+                                confirmText: str('js_replace'),
                                 type: 'warning'
                             }).then(function(ok) {
  if (ok) {
@@ -2130,7 +2238,7 @@ notMetCount = 0;
                     }
                     var parsed = parseUnitDataFromPaste(text);
                     if (parsed.elements.length === 0) {
-                        showToast('Could not parse any elements. Check the format.', 'error');
+                        showToast(str('js_noelements'), 'error');
                         return;
                     }
                     state.unitData = {raw: text, parsed: parsed.elements, sections: parsed.sections};
@@ -2149,7 +2257,7 @@ notMetCount = 0;
                         if (parsed.sections.ac && parsed.sections.ac.length) {
  sectionMsg.push(parsed.sections.ac.length + ' AC');
 }
-                        var msg = parsed.elements.length + ' elements parsed';
+                        var msg = str('js_elementsread', parsed.elements.length);
                         if (sectionMsg.length) {
  msg += ' + ' + sectionMsg.join(', ');
 }
@@ -2160,9 +2268,9 @@ notMetCount = 0;
                         updateSaveButton();
                     };
                     if (state.rows.length > 0) {
-                        showConfirm('This will replace all existing rows with newly parsed data.', {
-                            title: 'Replace Existing Rows?',
-                            confirmText: 'Replace',
+                        showConfirm(str('js_replaceparsed'), {
+                            title: str('js_replacerows'),
+                            confirmText: str('js_replace'),
                             type: 'warning'
                         }).then(function(ok) {
  if (ok) {
@@ -2195,7 +2303,7 @@ notMetCount = 0;
                 $('#lm-ai-analyse-btn').on('click', function() {
                     var btn = this;
                     if (state.rows.length === 0) {
-                        showToast(isVetFramework ? 'Add rows first: paste TGA unit data or add rows manually' : 'Add rows first: paste your curriculum outcomes or add rows manually', 'error');
+                        showToast(isVetFramework ? str('js_addrowsvet') : str('js_addrowsoutcomes'), 'error');
                         return;
                     }
                     var aiIcon = btn.innerHTML.substring(0, btn.innerHTML.indexOf('</svg>') + 6);
@@ -2225,10 +2333,10 @@ notMetCount = 0;
                             updateStats();
                             updateSaveButton();
                             showAIResults(result);
-                            showToast('AI analysis complete  -  ' + (result.summary ? result.summary.fullyCovered + ' fully covered' : 'mappings applied'), 'success');
+                            showToast(result.summary ? str('js_aidonecovered', result.summary.fullyCovered) : str('js_aidone'), 'success');
                         }, function(errMsg) {
                             resetBtn();
-                            showToast(errMsg || 'AI analysis failed', 'error');
+                            showToast(errMsg || str('js_aifailed'), 'error');
                         });
                     }
 
@@ -2238,10 +2346,9 @@ notMetCount = 0;
                      * @returns {Promise}
                      */
                     function confirmOwnAi() {
-                        return showConfirm('AI Analyse will run on your own AI. No LMS Labs credits are used.\n\n' +
-                            'Only empty cells will be filled  -  existing entries are preserved.', {
-                            title: 'Run AI Analysis',
-                            confirmText: 'Analyse',
+                        return showConfirm(str('js_confirmownai'), {
+                            title: str('js_runanalysis'),
+                            confirmText: str('js_analyse'),
                             type: 'default'
                         }).then(function(ok) {
                             if (ok) {
@@ -2266,19 +2373,14 @@ notMetCount = 0;
                                 doAnalyse(modules);
                             }, function() {
                                 resetBtn();
-                                showToast('Course scan failed  -  cannot run AI analysis without course data', 'error');
+                                showToast(str('js_scanfailedai'), 'error');
                             });
                         }
                     }
 
                     btn.disabled = true;
                     btn.innerHTML = '<span class="lm-spinner"></span> Checking credits...';
-                    $.ajax({
-                        url: ajaxUrl + '?action=getcredits&mappingid=' + mappingId + '&sesskey=' + sesskey,
-                        method: 'GET',
-                        dataType: 'json',
-                        timeout: 15000,
-                        success: function(resp) {
+                    callService('get_credits', {}, function(resp) {
                             resetBtn();
                             if (resp && resp.ok && resp.byok) {
                                 confirmOwnAi();
@@ -2288,17 +2390,17 @@ notMetCount = 0;
                                 var bal = resp.credits;
                                 var balDisplay = (bal === -1) ? 'Unlimited' : bal;
                                 if (bal !== -1 && bal < 100) {
-                                    showToast('Not enough credits. You have ' + bal + ' but need 100.', 'error');
+                                    showToast(str('js_creditsshort', bal), 'error');
                                     return;
                                 }
-                                var msg = 'AI Analyse will cost 100 credits ($10.00 AUD).\n\nYour balance: ' + balDisplay + ' credits';
+                                var msg = str('js_confirmcredits', balDisplay);
                                 if (bal !== -1) {
-                                    msg += '\nAfter analysis: ' + (bal - 100) + ' credits';
+                                    msg += '\n' + str('js_creditsafter', bal - 100);
                                 }
-                                msg += '\n\nOnly empty cells will be filled  -  existing entries are preserved.';
+                                msg += '\n\n' + str('js_onlyempty');
                                 showConfirm(msg, {
-                                    title: 'Run AI Analysis',
-                                    confirmText: 'Analyse',
+                                    title: str('js_runanalysis'),
+                                    confirmText: str('js_analyse'),
                                     type: 'default'
                                 }).then(function(ok) {
  if (ok) {
@@ -2306,9 +2408,9 @@ notMetCount = 0;
 }
 });
                             } else {
-                                showConfirm('AI Analyse will cost 100 credits ($10.00 AUD).\n\nCould not check your balance (' + (resp.error || 'unknown error') + ').\n\nProceed anyway?', {
-                                    title: 'Run AI Analysis',
-                                    confirmText: 'Proceed',
+                                showConfirm(str('js_confirmnobalance', resp.error || str('js_unknownerror')), {
+                                    title: str('js_runanalysis'),
+                                    confirmText: str('js_proceed'),
                                     type: 'warning'
                                 }).then(function(ok) {
  if (ok) {
@@ -2316,20 +2418,18 @@ notMetCount = 0;
 }
 });
                             }
-                        },
-                        error: function() {
+                        }, function() {
                             resetBtn();
-                            showConfirm('AI Analyse will cost 100 credits ($10.00 AUD).\n\nCould not check your credit balance.\n\nProceed anyway?', {
-                                title: 'Run AI Analysis',
-                                confirmText: 'Proceed',
+                            showConfirm(str('js_confirmnobalance', str('js_unknownerror')), {
+                                title: str('js_runanalysis'),
+                                confirmText: str('js_proceed'),
                                 type: 'warning'
                             }).then(function(ok) {
  if (ok) {
  startAnalysis();
 }
 });
-                        }
-                    });
+                        });
                 });
             }
 
@@ -2420,13 +2520,7 @@ notMetCount = 0;
                 /* V1.0.46 FIX-LM-SYNC: Use sync analyzemapping action directly  -  the async
                    /start endpoint is not available on the production server. Direct POST
                    with 155s timeout matches the PHP server's 150s CURLOPT_TIMEOUT. */
-                $.ajax({
-                    url: ajaxUrl + '?action=analyzemapping&mappingid=' + mappingId + '&sesskey=' + sesskey,
-                    method: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify(payload),
-                    timeout: 155000,
-                    success: function(result) {
+                callService('analyse_mapping', {payload: JSON.stringify(payload)}, function(result) {
                         if (result && result.ok && result.mappings) {
                             if (successCallback) {
  successCallback(result);
@@ -2436,9 +2530,8 @@ notMetCount = 0;
  errorCallback((result && result.error) || 'AI analysis returned no mappings');
 }
                         }
-                    },
-                    error: function(xhr) {
-                        var msg = 'AI analysis request failed';
+                    }, function(xhr) {
+                        var msg = str('js_aifailed');
                         try {
                             var r = JSON.parse(xhr.responseText);
                             if (r && r.error) {
@@ -2446,20 +2539,19 @@ notMetCount = 0;
 }
                         } catch (e) {
                             if (xhr.status === 402) {
- msg = 'Not enough credits for AI analysis';
+ msg = str('js_notenoughcredits');
 } else if (xhr.status === 401) {
- msg = 'Invalid API credentials  -  check Site Admin > AI Grader Central Config';
+ msg = str('js_badcredentials');
 } else if (xhr.status === 0) {
- msg = 'Network error  -  check your connection';
+ msg = str('js_networkerror');
 } else {
- msg = 'AI analysis failed (HTTP ' + xhr.status + ')';
+ msg = str('js_aifailed');
 }
                         }
                         if (errorCallback) {
  errorCallback(msg);
 }
-                    }
-                });
+                    });
             }
 
             /**
@@ -2767,13 +2859,13 @@ notMetCount = 0;
                     renderTable();
                     updateStats();
                     if (removed.length > 0) {
-                        showToast('Removed ' + removed.length + ' column' + (removed.length > 1 ? 's' : '') + ': ' + removed.join(', '), 'info');
+                        showToast(str('js_columnsremoved', removed.join(', ')), 'info');
                     }
                     if (added.length > 0) {
-                        showToast('Added ' + added.length + ' column' + (added.length > 1 ? 's' : '') + ': ' + added.join(', '), 'info');
+                        showToast(str('js_columnsadded', added.join(', ')), 'info');
                     }
                     if (renamed.length > 0) {
-                        showToast('Updated column titles: ' + renamed.join(', '), 'info');
+                        showToast(str('js_columnsrenamed', renamed.join(', ')), 'info');
                     }
                     state.dirty = true;
                     save();
@@ -2941,7 +3033,7 @@ notMetCount = 0;
 });
                 });
 
-                showToast(modules.length + ' course activities found', 'success');
+                showToast(str('js_activitiesfound', modules.length), 'success');
             }
 
             /**
@@ -2971,6 +3063,23 @@ notMetCount = 0;
                 initDefaultState();
             }
             renderApp();
+    };
+
+    return {
+        /**
+         * Load the editor's strings, then start it.
+         */
+        init: function() {
+            var args = arguments;
+            var requests = STRING_KEYS.map(function(key) {
+                return {key: key, component: 'mod_learningmapping'};
+            });
+            Str.get_strings(requests).then(function(values) {
+                STRING_KEYS.forEach(function(key, i) {
+                    strings[key] = values[i];
+                });
+                start.apply(null, args);
+            }).catch(Notification.exception);
         }
     };
 });

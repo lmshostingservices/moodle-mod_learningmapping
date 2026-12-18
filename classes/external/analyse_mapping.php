@@ -1,0 +1,64 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_learningmapping\external;
+
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
+
+/**
+ * Suggest the mapping with AI.
+ *
+ * @package    mod_learningmapping
+ * @copyright  2026 LMS-Labs
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class analyse_mapping extends mapping_api {
+    /**
+     * Parameters.
+     *
+     * @return external_function_parameters
+     */
+    public static function execute_parameters(): external_function_parameters {
+        return new external_function_parameters([
+            'mappingid' => new external_value(PARAM_INT, 'The AI Mapping instance id'),
+            'payload' => new external_value(PARAM_RAW, 'JSON request body: rows, columns and course modules'),
+        ]);
+    }
+
+    /**
+     * Suggest the mapping with AI.
+     *
+     * @param int $mappingid
+     * @param string $payload JSON request body
+     * @return array
+     */
+    public static function execute(int $mappingid, string $payload): array {
+        $params = self::validate_parameters(self::execute_parameters(), ['mappingid' => $mappingid, 'payload' => $payload]);
+        $service = self::setup($params['mappingid']);
+        return self::json_reply($service->analyse_mapping(self::decode($params['payload'])));
+    }
+
+    /**
+     * Returns.
+     *
+     * @return external_single_structure
+     */
+    public static function execute_returns(): external_single_structure {
+        return self::json_returns();
+    }
+}

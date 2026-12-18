@@ -42,6 +42,8 @@ require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/learningmapping:view', $context);
 
+learningmapping_view($mapping, $course, $cm, $context);
+
 $PAGE->set_url('/mod/learningmapping/view.php', ['id' => $cm->id]);
 $PAGE->set_title(format_string($mapping->name));
 $PAGE->set_heading(format_string($course->fullname));
@@ -60,20 +62,16 @@ $PAGE->requires->js_call_amd('mod_learningmapping/mapping', 'init', [
     $mappingid,
     $courseid,
     $unitcode,
-    $saveddata,
+    null,
     $canmanage,
-    sesskey(),
+    '',
     $framework,
     \mod_learningmapping\local\byok::enabled(),
 ]);
 
 echo $OUTPUT->header();
 
-echo '<div id="lm-app" class="lm-container">';
-echo '  <div id="lm-loading" class="lm-loading-screen">';
-echo '    <div class="lm-loading-spinner"></div>';
-echo '    <p>Loading AI Mapping...</p>';
-echo '  </div>';
-echo '</div>';
+// The saved table can be large, so it goes in a data attribute rather than the init arguments.
+echo $OUTPUT->render_from_template('mod_learningmapping/loading', ['saveddata' => $saveddata]);
 
 echo $OUTPUT->footer();

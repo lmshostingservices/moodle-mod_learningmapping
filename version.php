@@ -22,19 +22,11 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// Version 1.0.46: BUG FIX — FIX-LM-SYNC: analyzeWithAI() was calling action=analyzemapping_async which
-// POSTs to /api/generate-learningmapping/start — an endpoint that does not exist on the production
-// server, causing "Unknown action" errors. Reverted to the direct synchronous analyzemapping action
-// (calls /api/generate-learningmapping with 150s timeout) which works in production.
-// FIX-LM-SELECT: showScanResults() now renders a checkbox on each activity card and adds
-// "Select All / Deselect All" controls. doAnalyse() only sends checked activities to the AI,
-// allowing teachers to filter the scan before running analysis.
-// AMD: mapping.js (src=build=min). No DB schema changes. version.php → 2026042200047.
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component  = 'mod_learningmapping';
-$plugin->version    = 2026121400;
-$plugin->requires   = 2022041900;
-$plugin->supported  = [400, 503];
+$plugin->version    = 2026121800;
+$plugin->requires   = 2023042400;
+$plugin->supported  = [402, 503];
 $plugin->maturity   = MATURITY_STABLE;
-$plugin->release    = '1.1.3';
+$plugin->release    = '1.2.0';
