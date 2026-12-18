@@ -155,6 +155,31 @@ function learningmapping_delete_instance($id) {
 }
 
 /**
+ * Log the view and mark the activity viewed for completion.
+ *
+ * @param stdClass $mapping The activity instance.
+ * @param stdClass $course The course.
+ * @param stdClass|cm_info $cm The course module.
+ * @param context_module $context The activity context.
+ * @return void
+ */
+function learningmapping_view($mapping, $course, $cm, $context) {
+    global $CFG;
+    require_once($CFG->libdir . '/completionlib.php');
+    $event = \mod_learningmapping\event\course_module_viewed::create([
+        'objectid' => $mapping->id,
+        'context' => $context,
+    ]);
+    $event->add_record_snapshot('course', $course);
+    $event->add_record_snapshot('course_modules', $cm);
+    $event->add_record_snapshot('learningmapping', $mapping);
+    $event->trigger();
+
+    $completion = new completion_info($course);
+    $completion->set_module_viewed($cm);
+}
+
+/**
  * Which Moodle features this activity supports.
  *
  * @param mixed $feature
@@ -166,6 +191,8 @@ function learningmapping_supports($feature) {
         case FEATURE_SHOW_DESCRIPTION:
             return true;
         case FEATURE_BACKUP_MOODLE2:
+            return true;
+        case FEATURE_COMPLETION_TRACKS_VIEWS:
             return true;
         default:
             return null;

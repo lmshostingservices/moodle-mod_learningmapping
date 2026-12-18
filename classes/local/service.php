@@ -14,382 +14,341 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace mod_learningmapping\local;
+
+use context_module;
+use curl;
+use Exception;
+use stdClass;
+
 /**
- * mod_learningmapping file.
+ * The work behind the AI Mapping editor's web service calls.
+ *
+ * Capability and context checks are made by the external functions in classes/external before
+ * any of these methods run.
  *
  * @package    mod_learningmapping
  * @copyright  2026 LMS-Labs
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+class service {
+    /** @var string The LMS Labs service address. */
+    const API_BASE = 'https://lms-labs.com';
 
-define('AJAX_SCRIPT', true);
-require_once(__DIR__ . '/../../config.php');
-require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
+    /** @var stdClass The activity instance. */
+    public $mapping;
 
-header('Content-Type: application/json; charset=utf-8');
+    /** @var stdClass The course. */
+    public $course;
 
-try {
-    $action    = required_param('action', PARAM_ALPHANUMEXT);
-    $mappingid = required_param('mappingid', PARAM_INT);
-    // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Commenting.InlineComment.InvalidEndChar
-    $sesskey   = required_param('sesskey', PARAM_RAW); // pipeline-ignore: PARAM_RAW — opaque key, checked by confirm_sesskey()
+    /** @var \cm_info|stdClass The course module. */
+    public $cm;
 
-    if (!confirm_sesskey($sesskey)) {
-        http_response_code(403);
-        echo json_encode(['error' => 'Invalid session key']);
-        die();
-    }
+    /** @var context_module The activity context. */
+    public $context;
 
-    $mapping = $DB->get_record('learningmapping', ['id' => $mappingid], '*', MUST_EXIST);
-    $course  = $DB->get_record('course', ['id' => $mapping->course], '*', MUST_EXIST);
-    $cm      = get_coursemodule_from_instance('learningmapping', $mapping->id, $course->id, false, MUST_EXIST);
+    /** @var string LMS Labs Site ID. */
+    protected $siteid = '';
 
-    require_login($course, false, $cm);
-    $context = context_module::instance($cm->id);
-} catch (Throwable $e) {
-    http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
-    die();
-}
+    /** @var string LMS Labs API key. */
+    protected $apikey = '';
 
-$aiconfiglib = $CFG->dirroot . '/local/aiconfig/lib.php';
-if (file_exists($aiconfiglib)) {
-    require_once($aiconfiglib);
-}
+    /** @var bool Whether text AI runs on the site's own AI. */
+    protected $byok = false;
 
-$siteid = '';
-$apikey = '';
-if (function_exists('local_aiconfig_get_siteid')) {
-    $siteid = trim(local_aiconfig_get_siteid() ?? '');
-}
-if (function_exists('local_aiconfig_get_apikey')) {
-    $apikey = trim(local_aiconfig_get_apikey() ?? '');
-}
-if (empty($siteid)) {
-    $siteid = trim(get_config('mod_learningmapping', 'siteid') ?? '');
-}
-if (empty($apikey)) {
-    $apikey = trim(get_config('mod_learningmapping', 'apikey') ?? '');
-}
+    /**
+     * Load the activity and the LMS Labs credentials.
+     *
+     * @param int $mappingid The learningmapping instance id.
+     */
+    public function __construct(int $mappingid) {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/filelib.php');
+        $this->mapping = $DB->get_record('learningmapping', ['id' => $mappingid], '*', MUST_EXIST);
+        $this->course = $DB->get_record('course', ['id' => $this->mapping->course], '*', MUST_EXIST);
+        $this->cm = get_coursemodule_from_instance('learningmapping', $this->mapping->id, $this->course->id, false, MUST_EXIST);
+        $this->context = context_module::instance($this->cm->id);
 
-$apibase = 'https://lms-labs.com';
-
-// Bring your own AI: when this site's licence routes text to its own AI, analysis runs here instead of on LMS Labs.
-$byok = \mod_learningmapping\local\byok::enabled();
-
-/**
- * Tell Client Portal (when installed) what LMS Labs charged for a call, so the site owner can bill the client.
- *
- * @param context|null $context
- * @param mixed $reply decoded reply
- * @param string $description
- * @param string $ref job id, so a polled job is counted once
- * @return void
- */
-function learningmapping_report_usage($context, $reply, $description, $ref = '') {
-    global $USER;
-    if (is_array($reply) && !empty($reply['byok'])) {
-        return;
-    }
-    if (method_exists('\\local_clientportal\\api', 'record_lmslabs_call')) {
-        $contextid = $context ? (int)$context->id : (int)context_system::instance()->id;
-        \local_clientportal\api::record_lmslabs_call(
-            (int)$USER->id,
-            $contextid,
-            'mod_learningmapping',
-            $reply,
-            0,
-            $description,
-            (string)$ref
-        );
-    }
-}
-
-switch ($action) {
-    case 'getcredits':
-        require_capability('mod/learningmapping:manage', $context);
-        if ($byok) {
-            echo json_encode(['ok' => true, 'byok' => true, 'credits' => -1]);
-            break;
+        $aiconfiglib = $CFG->dirroot . '/local/aiconfig/lib.php';
+        if (file_exists($aiconfiglib)) {
+            require_once($aiconfiglib);
         }
-        if (strlen($siteid) === 0 || strlen($apikey) === 0) {
-            echo json_encode([
-                'ok' => false,
-                'error' => 'Plugin not configured: Missing Site ID or API Key. ' .
-                    'Go to Site admin > Plugins > LMS Labs Central Config.',
-            ]);
-            break;
+        if (function_exists('local_aiconfig_get_siteid')) {
+            $this->siteid = trim(local_aiconfig_get_siteid() ?? '');
+        }
+        if (function_exists('local_aiconfig_get_apikey')) {
+            $this->apikey = trim(local_aiconfig_get_apikey() ?? '');
+        }
+        if ($this->siteid === '') {
+            $this->siteid = trim(get_config('mod_learningmapping', 'siteid') ?: '');
+        }
+        if ($this->apikey === '') {
+            $this->apikey = trim(get_config('mod_learningmapping', 'apikey') ?: '');
+        }
+        $this->byok = byok::enabled();
+    }
+
+    /**
+     * Whether LMS Labs credentials are set.
+     *
+     * @return bool
+     */
+    protected function configured(): bool {
+        return $this->siteid !== '' && $this->apikey !== '';
+    }
+
+    /**
+     * An error reply.
+     *
+     * @param string $identifier Language string identifier.
+     * @param mixed $a String placeholder value.
+     * @return array
+     */
+    protected static function error(string $identifier, $a = null): array {
+        return ['ok' => false, 'error' => get_string($identifier, 'learningmapping', $a)];
+    }
+
+    /**
+     * Tell Client Portal (when installed) what LMS Labs charged for a call, so the site owner can bill the client.
+     *
+     * @param mixed $reply Decoded reply.
+     * @param string $description What the call was for.
+     * @param string $ref Job id, so a polled job is counted once.
+     * @return void
+     */
+    protected function report_usage($reply, string $description, string $ref = ''): void {
+        global $USER;
+        if (is_array($reply) && !empty($reply['byok'])) {
+            return;
+        }
+        if (method_exists('\\local_clientportal\\api', 'record_lmslabs_call')) {
+            \local_clientportal\api::record_lmslabs_call(
+                (int)$USER->id,
+                (int)$this->context->id,
+                'mod_learningmapping',
+                $reply,
+                0,
+                $description,
+                $ref
+            );
+        }
+    }
+
+    /**
+     * Send a JSON request to LMS Labs (or the site's own AI) and return the decoded reply.
+     *
+     * @param string $path Service path.
+     * @param array $payload Request body.
+     * @param int $timeout Seconds.
+     * @param string $usage Usage description for Client Portal.
+     * @param bool $allowbyok Whether the site's own AI may answer instead.
+     * @return array
+     */
+    protected function post(string $path, array $payload, int $timeout, string $usage, bool $allowbyok = true): array {
+        $url = self::API_BASE . $path;
+        \core\session\manager::write_close();
+        if ($allowbyok) {
+            $local = byok::handle($url, $payload);
+            if ($local !== null) {
+                return $local;
+            }
+        }
+        $curl = new curl();
+        $curl->setopt([
+            'CURLOPT_TIMEOUT' => $timeout,
+            'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
+        ]);
+        $response = $curl->post($url, json_encode($payload));
+        $httpcode = $curl->get_info()['http_code'] ?? 0;
+        $result = json_decode((string)$response, true);
+        if ($httpcode >= 200 && $httpcode < 300) {
+            $this->report_usage($result, $usage);
+            if (is_array($result) && !empty($result['ok'])) {
+                return $result;
+            }
+            return ['ok' => false, 'error' => $result['error'] ?? get_string('error_unknownapi', 'learningmapping')];
+        }
+        return ['ok' => false, 'error' => $result['error'] ?? get_string('error_apihttp', 'learningmapping', $httpcode)];
+    }
+
+    /**
+     * The site's LMS Labs credit balance.
+     *
+     * @return array
+     */
+    public function get_credits(): array {
+        if ($this->byok) {
+            return ['ok' => true, 'byok' => true, 'credits' => -1];
+        }
+        if (!$this->configured()) {
+            return self::error('error_notconfigured');
         }
         // The Site ID and API key go in request headers, not the address, so they are not
         // written to web server or proxy logs.
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 15]);
-        $curl->setHeader(['X-Site-Id: ' . $siteid, 'X-API-Key: ' . $apikey, 'Accept: application/json']);
-        $response = $curl->get($apibase . '/api/credits');
+        $curl->setHeader(['X-Site-Id: ' . $this->siteid, 'X-API-Key: ' . $this->apikey, 'Accept: application/json']);
+        $response = $curl->get(self::API_BASE . '/api/credits');
         $httpcode = $curl->get_info()['http_code'] ?? 0;
-        if ($httpcode >= 200 && $httpcode < 300) {
-            $result = json_decode($response, true);
-            if (isset($result['credits'])) {
-                echo json_encode(['ok' => true, 'credits' => $result['credits']]);
-            } else if (isset($result['creditsRaw'])) {
-                echo json_encode(['ok' => true, 'credits' => $result['creditsRaw']]);
-            } else if (isset($result['balance'])) {
-                echo json_encode(['ok' => true, 'credits' => $result['balance']]);
-            } else {
-                echo json_encode(['ok' => true, 'credits' => $result['creditsRemaining'] ?? 0]);
-            }
-        } else {
-            echo json_encode(['ok' => false, 'error' => 'Failed to fetch credits (HTTP ' . $httpcode . ')']);
+        if ($httpcode < 200 || $httpcode >= 300) {
+            return self::error('error_credits', $httpcode);
         }
-        break;
+        $result = json_decode((string)$response, true) ?: [];
+        $credits = $result['credits'] ?? $result['creditsRaw'] ?? $result['balance'] ?? $result['creditsRemaining'] ?? 0;
+        return ['ok' => true, 'byok' => false, 'credits' => (float)$credits];
+    }
 
-    case 'analyzemapping':
-        require_capability('mod/learningmapping:manage', $context);
-        if (!$byok && (strlen($siteid) === 0 || strlen($apikey) === 0)) {
-            echo json_encode(['ok' => false, 'error' => 'Plugin not configured: Missing Site ID or API Key.']);
-            break;
-        }
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload) {
-            echo json_encode(['ok' => false, 'error' => 'Invalid request payload']);
-            break;
-        }
-        $payload['siteId'] = $siteid;
-        $payload['apiKey'] = $apikey;
-        $payload['framework'] = $mapping->framework ?? 'vet';
-        $payload['frameworkdata'] = !empty($mapping->frameworkdata) ? (json_decode($mapping->frameworkdata, true) ?: []) : [];
+    /**
+     * Add the credentials to a request body.
+     *
+     * @param array $payload
+     * @return array
+     */
+    protected function with_credentials(array $payload): array {
+        $payload['siteId'] = $this->siteid;
+        $payload['apiKey'] = $this->apikey;
+        return $payload;
+    }
 
+    /**
+     * Suggest the mapping with AI.
+     *
+     * @param array $payload Rows, columns and course modules from the editor.
+     * @return array
+     */
+    public function analyse_mapping(array $payload): array {
+        if (!$this->byok && !$this->configured()) {
+            return self::error('error_notconfigured');
+        }
+        $payload = $this->with_credentials($payload);
+        $payload['framework'] = $this->mapping->framework ?? 'vet';
+        $payload['frameworkdata'] = !empty($this->mapping->frameworkdata)
+            ? (json_decode($this->mapping->frameworkdata, true) ?: []) : [];
+        return $this->post('/api/generate-learningmapping', $payload, 150, 'Mapping analysis');
+    }
+
+    /**
+     * Analyse the unit's assessment conditions against the course activities.
+     *
+     * @param array $payload
+     * @return array
+     */
+    public function analyse_conditions(array $payload): array {
+        if (!$this->byok && !$this->configured()) {
+            return self::error('error_notconfigured');
+        }
+        return $this->post('/api/analyse-assessment-conditions', $this->with_credentials($payload), 90, 'Mapping analysis');
+    }
+
+    /**
+     * Start a background mapping analysis.
+     *
+     * @param array $payload
+     * @return array
+     */
+    public function start_analysis(array $payload): array {
+        if (!$this->byok && !$this->configured()) {
+            return self::error('error_notconfigured');
+        }
+        $payload = $this->with_credentials($payload);
+        $url = self::API_BASE . '/api/generate-learningmapping/start';
         \core\session\manager::write_close();
-
-        $url = $apibase . '/api/generate-learningmapping';
-        $local = \mod_learningmapping\local\byok::handle($url, $payload);
+        $local = byok::handle($url, $payload);
         if ($local !== null) {
-            echo json_encode($local);
-            break;
-        }
-        $curl = new curl();
-        $curl->setopt([
-            'CURLOPT_TIMEOUT' => 150,
-            'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
-        ]);
-        $response = $curl->post($url, json_encode($payload));
-        $httpcode = $curl->get_info()['http_code'] ?? 0;
-        if ($httpcode >= 200 && $httpcode < 300) {
-            $result = json_decode($response, true);
-            learningmapping_report_usage($context, $result, 'Mapping analysis');
-            if ($result && isset($result['ok']) && $result['ok']) {
-                echo json_encode($result);
-            } else {
-                echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
-            }
-        } else {
-            $errresult = json_decode($response, true);
-            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errmsg]);
-        }
-        break;
-
-    // Analyse Assessment Conditions against scanned course activities.
-    case 'analyseac':
-        require_capability('mod/learningmapping:manage', $context);
-        if (!$byok && (strlen($siteid) === 0 || strlen($apikey) === 0)) {
-            echo json_encode(['ok' => false, 'error' => 'Plugin not configured: Missing Site ID or API Key.']);
-            break;
-        }
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload) {
-            echo json_encode(['ok' => false, 'error' => 'Invalid request payload']);
-            break;
-        }
-        $payload['siteId'] = $siteid;
-        $payload['apiKey'] = $apikey;
-
-        \core\session\manager::write_close();
-
-        $url = $apibase . '/api/analyse-assessment-conditions';
-        $local = \mod_learningmapping\local\byok::handle($url, $payload);
-        if ($local !== null) {
-            echo json_encode($local);
-            break;
-        }
-        $curl = new curl();
-        $curl->setopt([
-            'CURLOPT_TIMEOUT' => 90,
-            'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
-        ]);
-        $response = $curl->post($url, json_encode($payload));
-        $httpcode = $curl->get_info()['http_code'] ?? 0;
-        if ($httpcode >= 200 && $httpcode < 300) {
-            $result = json_decode($response, true);
-            learningmapping_report_usage($context, $result, 'Mapping analysis');
-            if ($result && isset($result['ok']) && $result['ok']) {
-                echo json_encode($result);
-            } else {
-                echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
-            }
-        } else {
-            $errresult = json_decode($response, true);
-            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errmsg]);
-        }
-        break;
-
-    // ASYNC: Start mapping analysis job — returns jobId immediately.
-    // JS polls case 'poll_job' every 3-4s until status=done.
-    case 'analyzemapping_async':
-        require_capability('mod/learningmapping:manage', $context);
-        if (!$byok && (strlen($siteid) === 0 || strlen($apikey) === 0)) {
-            echo json_encode(['ok' => false, 'error' => 'Plugin not configured: Missing Site ID or API Key.']);
-            break;
-        }
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload) {
-            echo json_encode(['ok' => false, 'error' => 'Invalid request payload']);
-            break;
-        }
-        $payload['siteId'] = $siteid;
-        $payload['apiKey'] = $apikey;
-
-        \core\session\manager::write_close();
-
-        $starturl = $apibase . '/api/generate-learningmapping/start';
-        $local = \mod_learningmapping\local\byok::handle($starturl, $payload);
-        if ($local !== null) {
-            echo json_encode($local);
-            break;
+            return $local;
         }
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 15, 'CURLOPT_HTTPHEADER' => ['Content-Type: application/json']]);
-        $resp = json_decode($curl->post($starturl, json_encode($payload)), true);
-
+        $resp = json_decode((string)$curl->post($url, json_encode($payload)), true);
         if (empty($resp['ok']) || empty($resp['jobId'])) {
-            echo json_encode(['ok' => false, 'error' => $resp['error'] ?? 'Failed to start mapping analysis']);
-            break;
+            return ['ok' => false, 'error' => $resp['error'] ?? get_string('error_startjob', 'learningmapping')];
         }
-        echo json_encode(['ok' => true, 'jobId' => $resp['jobId'], 'async' => true]);
-        break;
+        return ['ok' => true, 'jobId' => $resp['jobId'], 'async' => true];
+    }
 
-    // ASYNC POLL: Check background job status.
-    case 'poll_job':
-        // Only people who may run the analysis may read its result.
-        require_capability('mod/learningmapping:manage', $context);
-        $jobid = required_param('jobId', PARAM_ALPHANUMEXT);
+    /**
+     * Check a background analysis.
+     *
+     * @param string $jobid
+     * @return array
+     */
+    public function poll_job(string $jobid): array {
         \core\session\manager::write_close();
-        $local = \mod_learningmapping\local\byok::poll($jobid);
+        $local = byok::poll($jobid);
         if ($local !== null) {
-            echo json_encode($local);
-            break;
+            return $local;
         }
         $curl = new curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 10]);
-        $resp = json_decode($curl->get($apibase . '/api/jobs/' . urlencode($jobid)), true);
+        $resp = json_decode((string)$curl->get(self::API_BASE . '/api/jobs/' . urlencode($jobid)), true);
         if (is_array($resp) && in_array($resp['status'] ?? '', ['done', 'complete', 'completed'], true)) {
-            learningmapping_report_usage($context, $resp, 'Mapping analysis', $jobid);
+            $this->report_usage($resp, 'Mapping analysis', $jobid);
         }
-        echo json_encode($resp ?: ['ok' => false, 'status' => 'error', 'error' => 'Could not reach job status endpoint']);
-        break;
+        if (!is_array($resp)) {
+            return ['ok' => false, 'status' => 'error', 'error' => get_string('error_jobstatus', 'learningmapping')];
+        }
+        return $resp;
+    }
 
-    case 'fetchtga':
-        if (($mapping->framework ?? 'vet') !== 'vet') {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'training.gov.au lookup is only available for VET mapping']);
-            break;
+    /**
+     * Look up a unit on training.gov.au.
+     *
+     * @param string $unitcode
+     * @return array
+     */
+    public function fetch_unit(string $unitcode): array {
+        if (($this->mapping->framework ?? 'vet') !== 'vet') {
+            return self::error('error_tgavetonly');
         }
-        require_capability('mod/learningmapping:manage', $context);
-        if (strlen($siteid) === 0 || strlen($apikey) === 0) {
-            echo json_encode(['ok' => false, 'error' => 'Plugin not configured: Missing Site ID or API Key.']);
-            break;
+        if (!$this->configured()) {
+            return self::error('error_notconfigured');
         }
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload || empty($payload['unitCode'])) {
-            echo json_encode(['ok' => false, 'error' => 'No unit code provided']);
-            break;
+        if ($unitcode === '') {
+            return self::error('error_nounitcode');
         }
-        $fetchpayload = [
-            'siteId' => $siteid,
-            'apiKey' => $apikey,
-            'unitCode' => $payload['unitCode'],
-        ];
+        $payload = $this->with_credentials(['unitCode' => $unitcode]);
+        return $this->post('/api/tga/unit-for-mapping', $payload, 30, 'Unit lookup', false);
+    }
 
-        \core\session\manager::write_close();
-
-        $url = $apibase . '/api/tga/unit-for-mapping';
-        $curl = new curl();
-        $curl->setopt([
-            'CURLOPT_TIMEOUT' => 30,
-            'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
-        ]);
-        $response = $curl->post($url, json_encode($fetchpayload));
-        $httpcode = $curl->get_info()['http_code'] ?? 0;
-        if ($httpcode >= 200 && $httpcode < 300) {
-            $result = json_decode($response, true);
-            learningmapping_report_usage($context, $result, 'Unit lookup');
-            if ($result && isset($result['ok']) && $result['ok']) {
-                echo json_encode($result);
-            } else {
-                echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
-            }
-        } else {
-            $errresult = json_decode($response, true);
-            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errmsg]);
+    /**
+     * Tidy pasted unit text with AI.
+     *
+     * @param string $rawtext
+     * @return array
+     */
+    public function clean_paste(string $rawtext): array {
+        if (!$this->byok && !$this->configured()) {
+            return self::error('error_notconfigured');
         }
-        break;
-
-    case 'cleanpaste':
-        require_capability('mod/learningmapping:manage', $context);
-        if (!$byok && (strlen($siteid) === 0 || strlen($apikey) === 0)) {
-            echo json_encode(['ok' => false, 'error' => 'Plugin not configured: Missing Site ID or API Key.']);
-            break;
+        if (trim($rawtext) === '') {
+            return self::error('error_notext');
         }
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload || empty($payload['rawText'])) {
-            echo json_encode(['ok' => false, 'error' => 'No text provided']);
-            break;
-        }
-        $cleanpayload = [
-            'siteId' => $siteid,
-            'apiKey' => $apikey,
-            'rawText' => $payload['rawText'],
-        ];
+        $payload = $this->with_credentials(['rawText' => $rawtext]);
+        return $this->post('/api/clean-tga-paste', $payload, 60, 'Unit text clean-up');
+    }
 
-        \core\session\manager::write_close();
+    /**
+     * Save the mapping table.
+     *
+     * @param array $mappingdata
+     * @param string $unitcode
+     * @return array
+     */
+    public function save(array $mappingdata, string $unitcode): array {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/learningmapping/lib.php');
+        learningmapping_store_mappingdata((int)$this->mapping->id, $mappingdata, $unitcode);
+        return ['success' => true];
+    }
 
-        $url = $apibase . '/api/clean-tga-paste';
-        $local = \mod_learningmapping\local\byok::handle($url, $cleanpayload);
-        if ($local !== null) {
-            echo json_encode($local);
-            break;
-        }
-        $curl = new curl();
-        $curl->setopt([
-            'CURLOPT_TIMEOUT' => 60,
-            'CURLOPT_HTTPHEADER' => ['Content-Type: application/json'],
-        ]);
-        $response = $curl->post($url, json_encode($cleanpayload));
-        $httpcode = $curl->get_info()['http_code'] ?? 0;
-        if ($httpcode >= 200 && $httpcode < 300) {
-            $result = json_decode($response, true);
-            learningmapping_report_usage($context, $result, 'Unit text clean-up');
-            if ($result && isset($result['ok']) && $result['ok']) {
-                echo json_encode($result);
-            } else {
-                echo json_encode(['ok' => false, 'error' => $result['error'] ?? 'Unknown API error']);
-            }
-        } else {
-            $errresult = json_decode($response, true);
-            $errmsg = $errresult['error'] ?? ('API error: HTTP ' . $httpcode);
-            echo json_encode(['ok' => false, 'error' => $errmsg]);
-        }
-        break;
-
-    case 'scancourse':
-        require_capability('mod/learningmapping:manage', $context);
+    /**
+     * Describe the course's activities for mapping.
+     *
+     * @return array
+     */
+    public function scan_course(): array {
+        global $DB;
+        $course = $this->course;
         $result = [];
         $modinfo = get_fast_modinfo($course);
         $cms = $modinfo->get_cms();
@@ -749,25 +708,6 @@ switch ($action) {
             unset($e);
         }
 
-        echo json_encode(['success' => true, 'modules' => $result]);
-        break;
-
-    case 'save':
-        require_capability('mod/learningmapping:manage', $context);
-        $rawdata = file_get_contents('php://input');
-        $payload = json_decode($rawdata, true);
-        if (!$payload || !isset($payload['mappingdata'])) {
-            echo json_encode(['error' => 'Invalid payload']);
-            die();
-        }
-        learningmapping_store_mappingdata(
-            $mappingid,
-            $payload['mappingdata'],
-            (string)($payload['unitCode'] ?? '')
-        );
-        echo json_encode(['success' => true]);
-        break;
-
-    default:
-        echo json_encode(['error' => 'Unknown action']);
+        return ['success' => true, 'modules' => $result];
+    }
 }

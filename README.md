@@ -21,7 +21,7 @@ AI Analyse fills the empty cells: for each outcome it suggests which activities 
 - Works with AI Course Builder, which passes the unit outcomes and approved lesson plan links.
 
 ## Requirements
-- Moodle 4.0 to 5.3.
+- Moodle 4.2 to 5.3.
 - An LMS Labs account (Site ID and API key from lms-labs.com), entered in the plugin settings or in LMS Labs Central Config (local_aiconfig). AI Analyse uses LMS Labs credits (100 credits per run); building and editing the matrix by hand does not. With a Bring your own AI licence in Central Config, the site's own AI is used instead.
 
 ## Privacy
