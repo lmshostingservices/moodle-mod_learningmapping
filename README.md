@@ -1,6 +1,6 @@
 # AI Mapping
 
-Release: 1.1.2
+Release: 1.2.1
 Component: mod_learningmapping
 
 ## Summary
