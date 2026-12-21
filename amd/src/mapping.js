@@ -29,46 +29,145 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
 
     /** @type {string[]} Language strings the editor shows in messages. */
     var STRING_KEYS = [
+        'js_acanalysetitle',
+        'js_acbadgemet',
+        'js_acbadgenotmet',
+        'js_acbadgepartial',
+        'js_acbadgepending',
         'js_accessdenied',
+        'js_acchecklist',
+        'js_accondition',
         'js_acdone',
+        'js_acevidence',
         'js_acfailed',
+        'js_achowaddressed',
+        'js_acmet',
+        'js_acnotassessed',
+        'js_acnotmet',
+        'js_acpartial',
+        'js_acstatus',
+        'js_acsubtitle',
         'js_activitiesfound',
+        'js_activitiesheading',
+        'js_addcolumn',
+        'js_addcondition',
+        'js_addelementrow',
+        'js_addrow',
         'js_addrowsoutcomes',
         'js_addrowsvet',
+        'js_aianalyse',
         'js_aidone',
         'js_aidonecovered',
         'js_aifailed',
+        'js_ainomappings',
+        'js_airesults',
         'js_analyse',
+        'js_analysing',
         'js_badcredentials',
+        'js_cancel',
+        'js_cbnote',
+        'js_checkingcredits',
+        'js_colelementsvet',
+        'js_coloutcomes',
         'js_columnadded',
         'js_columnsadded',
         'js_columnsremoved',
         'js_columnsrenamed',
+        'js_columntitle',
+        'js_columntitleexample',
+        'js_confhigh',
+        'js_confirm',
         'js_confirmcredits',
         'js_confirmnobalance',
         'js_confirmownai',
+        'js_conflow',
+        'js_confmedium',
+        'js_countactivities',
+        'js_countchapters',
+        'js_countpages',
+        'js_countquestions',
+        'js_counttopics',
+        'js_credits',
         'js_creditsafter',
+        'js_creditsremaining',
         'js_creditsshort',
+        'js_creditsused',
         'js_csvexported',
+        'js_deselectall',
         'js_elementsread',
+        'js_elementtitle',
         'js_enterunitcode',
         'js_fetched',
         'js_fetchedac',
         'js_fetchfailed',
+        'js_fetching',
+        'js_fetchtga',
+        'js_foundationskills',
+        'js_fullycovered',
+        'js_gaps',
+        'js_generated',
+        'js_group',
+        'js_groupassessment',
+        'js_groupcustom',
+        'js_grouplearning',
+        'js_groupother',
+        'js_groupunit',
+        'js_groupunitvet',
+        'js_includeinai',
+        'js_insertrow',
         'js_invalidresponse',
+        'js_knowledgeevidence',
         'js_lastcolumn',
+        'js_mod_aiactivities',
+        'js_mod_aiknowledgecheck',
+        'js_mod_assign',
+        'js_mod_book',
+        'js_mod_contentcreator',
+        'js_mod_essaymaker',
+        'js_mod_forum',
+        'js_mod_glossary',
+        'js_mod_lesson',
+        'js_mod_lti',
+        'js_mod_practicalassessment',
+        'js_mod_quiz',
+        'js_mod_resource',
+        'js_mod_wiki',
+        'js_mod_workshop',
         'js_networkerror',
+        'js_newcolumn',
+        'js_newelement',
+        'js_newrow',
+        'js_noac',
+        'js_noachint',
+        'js_noactivities',
         'js_noelements',
         'js_nooutcomes',
+        'js_norows',
+        'js_norowshint',
+        'js_norowshintvet',
+        'js_notcovered',
         'js_notenoughcredits',
+        'js_notes',
         'js_onlyempty',
         'js_outcomerows',
+        'js_ownai',
+        'js_parsebuild',
+        'js_parsebuildvet',
+        'js_partiallycovered',
+        'js_pastemanual',
+        'js_pastemanualvet',
         'js_pasteoutcomesfirst',
+        'js_pasteplaceholder',
+        'js_pasteplaceholdervet',
         'js_pasteunitfirst',
+        'js_performanceevidence',
         'js_proceed',
+        'js_rebuild',
+        'js_recommendations',
         'js_remove',
         'js_removecolumn',
         'js_removecolumnconfirm',
+        'js_removecondition',
         'js_removerow',
         'js_removerowconfirm',
         'js_replace',
@@ -78,12 +177,47 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
         'js_replacerows',
         'js_requestfailed',
         'js_runanalysis',
+        'js_runsownai',
         'js_saved',
+        'js_savedbutton',
         'js_savefailed',
+        'js_savemapping',
+        'js_saving',
+        'js_scancourse',
         'js_scanfailed',
         'js_scanfailedai',
+        'js_scanning',
         'js_scannodata',
-        'js_unknownerror'
+        'js_section',
+        'js_selectall',
+        'js_shaderow',
+        'js_statacmet',
+        'js_statactivitycols',
+        'js_statcellsfilled',
+        'js_statcolumns',
+        'js_statelements',
+        'js_statoutcomes',
+        'js_statoutcomesmapped',
+        'js_statpcs',
+        'js_status',
+        'js_step1',
+        'js_step1desc',
+        'js_step1descvet',
+        'js_step1vet',
+        'js_step2',
+        'js_step2desc',
+        'js_step2descvet',
+        'js_step3',
+        'js_step3desc',
+        'js_step4desc',
+        'js_step4descvet',
+        'js_step5',
+        'js_step5desc',
+        'js_totalrows',
+        'js_unitcodeexample',
+        'js_unknownerror',
+        'js_unlimited',
+        'js_unshaderow'
     ];
 
     /** @type {Object} Loaded language strings by key. */
@@ -108,6 +242,18 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
             }
         }
         return text;
+    }
+
+    /**
+     * A loaded language string, escaped for use inside HTML or an attribute.
+     *
+     * @param {string} key String identifier.
+     * @param {*} a Placeholder value, or an object for {$a->name} placeholders.
+     * @returns {string}
+     */
+    function estr(key, a) {
+        return String(str(key, a)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     /**
@@ -170,7 +316,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
             var lastScannedModules = null;
 
             var defaultColumns = [
-                {id: 'col_elements', title: isVetFramework ? 'Elements & Performance Criteria' : 'Learning outcomes', group: 'unit', locked: true, width: 260}
+                {id: 'col_elements', title: isVetFramework ? str('js_colelementsvet') : str('js_coloutcomes'), group: 'unit', locked: true, width: 260}
             ];
 
             window.addEventListener('beforeunload', function(e) {
@@ -390,7 +536,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
             function addColumn(title, group) {
                 var col = {
                     id: generateId(),
-                    title: title || 'New Column',
+                    title: title || str('js_newcolumn'),
                     group: group || 'custom',
                     locked: false,
                     width: 180,
@@ -587,7 +733,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 elements.forEach(function(el) {
                     var elementRow = {
                         id: generateId(),
-                        title: 'Element ' + el.number + ': ' + el.title,
+                        title: str('js_elementtitle', {number: el.number, title: el.title}),
                         parentId: null,
                         isElement: true,
                         isCustom: false
@@ -606,9 +752,9 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 });
 
                 var sectionLabels = {
-                    ke: 'Knowledge Evidence',
-                    pe: 'Performance Evidence',
-                    fs: 'Foundation Skills'
+                    ke: str('js_knowledgeevidence'),
+                    pe: str('js_performanceevidence'),
+                    fs: str('js_foundationskills')
                 };
                 if (sections) {
                     ['ke', 'pe', 'fs'].forEach(function(key) {
@@ -785,9 +931,9 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
              */
             function showConfirm(message, opts) {
                 opts = opts || {};
-                var title = opts.title || 'Confirm';
-                var confirmText = opts.confirmText || 'Confirm';
-                var cancelText = opts.cancelText || 'Cancel';
+                var title = opts.title || str('js_confirm');
+                var confirmText = opts.confirmText || str('js_confirm');
+                var cancelText = opts.cancelText || str('js_cancel');
                 var type = opts.type || 'default';
                 var iconSvg = '';
                 if (type === 'danger') {
@@ -868,14 +1014,14 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
  return;
 }
                 if (state.saving) {
-                    btn.textContent = 'Saving...';
+                    btn.textContent = str('js_saving');
                     btn.disabled = true;
                 } else if (state.dirty) {
-                    btn.textContent = 'Save Mapping';
+                    btn.textContent = str('js_savemapping');
                     btn.disabled = false;
                     btn.classList.add('lm-btn-pulse');
                 } else {
-                    btn.textContent = 'Saved';
+                    btn.textContent = str('js_savedbutton');
                     btn.disabled = true;
                     btn.classList.remove('lm-btn-pulse');
                 }
@@ -897,11 +1043,11 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
              */
             function getGroupLabel(group) {
                 switch (group) {
-                    case 'unit': return isVetFramework ? 'Unit of Competency' : 'Curriculum outcomes';
-                    case 'learning': return 'Learning';
-                    case 'assessment': return 'Assessment';
-                    case 'custom': return 'Custom';
-                    default: return group || 'Other';
+                    case 'unit': return isVetFramework ? str('js_groupunitvet') : str('js_groupunit');
+                    case 'learning': return str('js_grouplearning');
+                    case 'assessment': return str('js_groupassessment');
+                    case 'custom': return str('js_groupcustom');
+                    default: return group || str('js_groupother');
                 }
             }
 
@@ -970,7 +1116,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 });
                 html += '<th rowspan="2" class="lm-th-add-col">';
                 if (canManage) {
-                    html += '<button type="button" class="lm-icon-btn lm-add-col-btn" title="Add column" data-testid="button-add-column">';
+                    html += '<button type="button" class="lm-icon-btn lm-add-col-btn" title="' + estr('js_addcolumn') + '" data-testid="button-add-column">';
                     html += '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
                     html += '</button>';
                 }
@@ -983,7 +1129,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                     html += '<th class="lm-col-header" data-col-id="' + col.id + '">';
                     html += '<span class="lm-col-title">' + escapeHtml(col.title) + '</span>';
                     if (canManage) {
-                        html += '<button type="button" class="lm-col-remove-btn" data-col-id="' + col.id + '" title="Remove column">';
+                        html += '<button type="button" class="lm-col-remove-btn" data-col-id="' + col.id + '" title="' + estr('js_removecolumn') + '">';
                         html += '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
                         html += '</button>';
                     }
@@ -997,8 +1143,8 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                     html += '<tr class="lm-empty-row"><td colspan="' + (state.columns.length + 2) + '">';
                     html += '<div class="lm-empty-state">';
                     html += '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>';
-                    html += '<p>No mapping rows yet</p>';
-                    html += '<p class="lm-empty-hint">' + (isVetFramework ? 'Paste TGA unit data above or add rows manually' : 'Paste your curriculum outcomes above or add rows manually') + '</p>';
+                    html += '<p>' + estr('js_norows') + '</p>';
+                    html += '<p class="lm-empty-hint">' + (isVetFramework ? estr('js_norowshintvet') : estr('js_norowshint')) + '</p>';
                     html += '</div>';
                     html += '</td></tr>';
                 }
@@ -1042,17 +1188,17 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
 
                     html += '<td class="lm-row-actions">';
                     if (canManage) {
-                        html += '<button type="button" class="lm-icon-btn lm-insert-row-btn" data-row-id="' + row.id + '" title="Insert row below">';
+                        html += '<button type="button" class="lm-icon-btn lm-insert-row-btn" data-row-id="' + row.id + '" title="' + estr('js_insertrow') + '">';
                         html += '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
                         html += '</button>';
                         var shadeIcon = row.isShaded
                             ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'
                             : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>';
-                        html += '<button type="button" class="lm-icon-btn lm-shade-row-btn' + (row.isShaded ? ' lm-shade-active' : '') + '" data-row-id="' + row.id + '" title="' + (row.isShaded ? 'Remove heading shade' : 'Shade as heading row') + '">';
+                        html += '<button type="button" class="lm-icon-btn lm-shade-row-btn' + (row.isShaded ? ' lm-shade-active' : '') + '" data-row-id="' + row.id + '" title="' + (row.isShaded ? estr('js_unshaderow') : estr('js_shaderow')) + '">';
                         html += shadeIcon;
                         html += '</button>';
                         if (row.isCustom) {
-                            html += '<button type="button" class="lm-icon-btn lm-icon-btn-danger lm-remove-row-btn" data-row-id="' + row.id + '" title="Remove row">';
+                            html += '<button type="button" class="lm-icon-btn lm-icon-btn-danger lm-remove-row-btn" data-row-id="' + row.id + '" title="' + estr('js_removerow') + '">';
                             html += '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
                             html += '</button>';
                         }
@@ -1069,11 +1215,11 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                     html += '<div class="lm-add-row-bar">';
                     html += '<button type="button" class="lm-btn lm-btn-ghost lm-add-element-btn" data-testid="button-add-element-row">';
                     html += '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-                    html += ' Add Element Row';
+                    html += ' ' + estr('js_addelementrow');
                     html += '</button>';
                     html += '<button type="button" class="lm-btn lm-btn-ghost lm-add-generic-row-btn" data-testid="button-add-row">';
                     html += '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-                    html += ' Add Row';
+                    html += ' ' + estr('js_addrow');
                     html += '</button>';
                     html += '</div>';
                     html += '</td>';
@@ -1173,7 +1319,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 });
 
                 $(table).on('click', '.lm-add-element-btn', function() {
-                    addRow('New Element', null);
+                    addRow(str('js_newelement'), null);
                     renderTable();
                     updateSaveButton();
                     var lastRow = $(table).find('tbody tr:last');
@@ -1195,7 +1341,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                     if (lastElement) {
                         addRow('', lastElement.id);
                     } else {
-                        addRow('New Row', null);
+                        addRow(str('js_newrow'), null);
                     }
                     renderTable();
                     updateSaveButton();
@@ -1240,22 +1386,22 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 overlay.innerHTML =
                     '<div class="lm-modal">' +
                     '<div class="lm-modal-header">' +
-                    '<h3>Add Column</h3>' +
+                    '<h3>' + estr('js_addcolumn') + '</h3>' +
                     '<button type="button" class="lm-modal-close">&times;</button>' +
                     '</div>' +
                     '<div class="lm-modal-body">' +
-                    '<label class="lm-label">Column Title</label>' +
-                    '<input type="text" class="lm-input" id="lm-new-col-title" placeholder="e.g. Workplace Assessment" data-testid="input-new-col-title">' +
-                    '<label class="lm-label" style="margin-top:12px;">Group</label>' +
+                    '<label class="lm-label" for="lm-new-col-title">' + estr('js_columntitle') + '</label>' +
+                    '<input type="text" class="lm-input" id="lm-new-col-title" placeholder="' + estr('js_columntitleexample') + '" data-testid="input-new-col-title">' +
+                    '<label class="lm-label" style="margin-top:12px;" for="lm-new-col-group">' + estr('js_group') + '</label>' +
                     '<select class="lm-select" id="lm-new-col-group" data-testid="select-new-col-group">' +
-                    '<option value="learning">Learning</option>' +
-                    '<option value="assessment">Assessment</option>' +
-                    '<option value="custom" selected>Custom</option>' +
+                    '<option value="learning">' + estr('js_grouplearning') + '</option>' +
+                    '<option value="assessment">' + estr('js_groupassessment') + '</option>' +
+                    '<option value="custom" selected>' + estr('js_groupcustom') + '</option>' +
                     '</select>' +
                     '</div>' +
                     '<div class="lm-modal-footer">' +
-                    '<button type="button" class="lm-btn lm-btn-secondary lm-modal-cancel">Cancel</button>' +
-                    '<button type="button" class="lm-btn lm-btn-primary" id="lm-confirm-add-col" data-testid="button-confirm-add-column">Add Column</button>' +
+                    '<button type="button" class="lm-btn lm-btn-secondary lm-modal-cancel">' + estr('js_cancel') + '</button>' +
+                    '<button type="button" class="lm-btn lm-btn-primary" id="lm-confirm-add-col" data-testid="button-confirm-add-column">' + estr('js_addcolumn') + '</button>' +
                     '</div>' +
                     '</div>';
 
@@ -1333,16 +1479,16 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 // Add AC compliance section
                 if (state.acData && state.acData.length > 0) {
                     rows.push([]);
-                    rows.push(['ASSESSMENT CONDITIONS COMPLIANCE CHECKLIST']);
-                    rows.push(['#', 'Assessment Condition', 'How Addressed', 'Evidence / Resources', 'Compliance Status', 'Notes']);
-                    var statusLabels = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'};
+                    rows.push([str('js_acchecklist').toUpperCase()]);
+                    rows.push(['#', str('js_accondition'), str('js_achowaddressed'), str('js_acevidence'), str('js_acstatus'), str('js_notes')]);
+                    var statusLabels = {met: str('js_acmet'), partial: str('js_acpartial'), not_met: str('js_acnotmet'), '': str('js_acnotassessed')};
                     state.acData.forEach(function(ac, idx) {
                         rows.push([
                             idx + 1,
                             ac.text || '',
                             ac.addressed || '',
                             ac.evidence || '',
-                            statusLabels[ac.status] || 'Not Yet Assessed',
+                            statusLabels[ac.status] || str('js_acnotassessed'),
                             ac.notes || ''
                         ]);
                     });
@@ -1371,8 +1517,8 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
              */
             function exportPrintPdf() {
                 var colGroups = buildColGroups();
-                var printHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">';
-                printHtml += '<title>AI Mapping' + (state.unitCode ? ' - ' + state.unitCode : '') + '</title>';
+                var printHtml = '<!DOCTYPE html><html lang="' + estr('thislanguage', null) + '"><head><meta charset="UTF-8">';
+                printHtml += '<title>' + estr('pluginname') + (state.unitCode ? ' - ' + escapeHtml(state.unitCode) : '') + '</title>';
                 printHtml += '<style>';
                 printHtml += 'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:20px;color:#1f2937;font-size:11px;}';
                 printHtml += 'h1{font-size:18px;margin-bottom:4px;}';
@@ -1387,7 +1533,7 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                 printHtml += '.footer{margin-top:12px;font-size:9px;color:#9ca3af;}';
                 printHtml += '@media print{body{margin:10px;}@page{size:landscape;margin:10mm;}}';
                 printHtml += '</style></head><body>';
-                printHtml += '<h1>AI Mapping</h1>';
+                printHtml += '<h1>' + estr('pluginname') + '</h1>';
                 if (state.unitCode) {
  printHtml += '<h2>' + escapeHtml(state.unitCode) + '</h2>';
 }
@@ -1426,11 +1572,15 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
 
                 // AC compliance section for PDF
                 if (state.acData && state.acData.length > 0) {
-                    printHtml += '<h2 style="margin-top:24px;font-size:14px;font-weight:700;color:#1e293b;border-bottom:2px solid #6366f1;padding-bottom:4px;">Assessment Conditions  -  Compliance Checklist</h2>';
-                    printHtml += '<p style="font-size:10px;color:#6b7280;margin-bottom:8px;">Assessment Conditions are system-level compliance requirements that apply to the overall assessment design  -  they are not mapped to individual activities.</p>';
+                    printHtml += '<h2 style="margin-top:24px;font-size:14px;font-weight:700;color:#1e293b;border-bottom:2px solid #6366f1;padding-bottom:4px;">' + estr('js_acchecklist') + '</h2>';
+                    printHtml += '<p style="font-size:10px;color:#6b7280;margin-bottom:8px;">' + estr('js_acsubtitle') + '</p>';
                     printHtml += '<table style="margin-top:8px;">';
-                    printHtml += '<tr><th style="width:30px;background:#eef2ff;">#</th><th style="background:#eef2ff;">Assessment Condition</th><th style="background:#eef2ff;width:18%;">How Addressed</th><th style="background:#eef2ff;width:18%;">Evidence / Resources</th><th style="background:#eef2ff;width:100px;">Status</th><th style="background:#eef2ff;width:15%;">Notes</th></tr>';
-                    var statusLabels = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'};
+                    printHtml += '<tr><th style="width:30px;background:#eef2ff;">#</th><th style="background:#eef2ff;">' + estr('js_accondition') + '</th>' +
+                        '<th style="background:#eef2ff;width:18%;">' + estr('js_achowaddressed') + '</th>' +
+                        '<th style="background:#eef2ff;width:18%;">' + estr('js_acevidence') + '</th>' +
+                        '<th style="background:#eef2ff;width:100px;">' + estr('js_status') + '</th>' +
+                        '<th style="background:#eef2ff;width:15%;">' + estr('js_notes') + '</th></tr>';
+                    var statusLabels = {met: str('js_acmet'), partial: str('js_acpartial'), not_met: str('js_acnotmet'), '': str('js_acnotassessed')};
                     var statusColors = {met: '#166534', partial: '#92400e', not_met: '#991b1b', '': '#374151'};
                     var statusBgs = {met: '#dcfce7', partial: '#fef9c3', not_met: '#fee2e2', '': '#f3f4f6'};
                     state.acData.forEach(function(ac, idx) {
@@ -1440,14 +1590,14 @@ define(['jquery', 'core/ajax', 'core/str', 'core/notification'], function($, Aja
                         printHtml += '<td>' + escapeHtml(ac.text || '') + '</td>';
                         printHtml += '<td>' + escapeHtml(ac.addressed || '') + '</td>';
                         printHtml += '<td>' + escapeHtml(ac.evidence || '') + '</td>';
-                        printHtml += '<td style="text-align:center;background:' + (statusBgs[s] || '#f3f4f6') + ';color:' + (statusColors[s] || '#374151') + ';font-weight:600;font-size:9px;">' + escapeHtml(statusLabels[s] || 'Not Yet Assessed') + '</td>';
+                        printHtml += '<td style="text-align:center;background:' + (statusBgs[s] || '#f3f4f6') + ';color:' + (statusColors[s] || '#374151') + ';font-weight:600;font-size:9px;">' + escapeHtml(statusLabels[s] || str('js_acnotassessed')) + '</td>';
                         printHtml += '<td>' + escapeHtml(ac.notes || '') + '</td>';
                         printHtml += '</tr>';
                     });
                     printHtml += '</table>';
                 }
 
-                printHtml += '<div class="footer">Generated ' + new Date().toLocaleDateString('en-AU') + ' | raiderai.app</div>';
+                printHtml += '<div class="footer">' + estr('js_generated', new Date().toLocaleDateString(document.documentElement.lang || undefined)) + '</div>';
                 printHtml += '</body></html>';
 
                 var win = window.open('', '_blank');
@@ -1496,25 +1646,25 @@ notMetCount = 0;
                 var html = '<div class="lm-ac-section">';
                 html += '<div class="lm-ac-header">';
                 html += '<div class="lm-ac-header-left">';
-                html += '<h3 class="lm-ac-title">Assessment Conditions  -  Compliance Checklist</h3>';
-                html += '<p class="lm-ac-subtitle">System-level compliance requirements that apply to the overall assessment design. These are not mapped to individual activities.</p>';
+                html += '<h3 class="lm-ac-title">' + estr('js_acchecklist') + '</h3>';
+                html += '<p class="lm-ac-subtitle">' + estr('js_acsubtitle') + '</p>';
                 html += '</div>';
                 if (acCount > 0) {
                     html += '<div class="lm-ac-header-right">';
                     html += '<div class="lm-ac-badges">';
-                    html += '<span class="lm-ac-badge lm-ac-badge-met">' + metCount + ' Met</span>';
-                    html += '<span class="lm-ac-badge lm-ac-badge-partial">' + partialCount + ' Partial</span>';
-                    html += '<span class="lm-ac-badge lm-ac-badge-notmet">' + notMetCount + ' Not Met</span>';
-                    html += '<span class="lm-ac-badge lm-ac-badge-pending">' + (acCount - metCount - partialCount - notMetCount) + ' Pending</span>';
+                    html += '<span class="lm-ac-badge lm-ac-badge-met">' + estr('js_acbadgemet', metCount) + '</span>';
+                    html += '<span class="lm-ac-badge lm-ac-badge-partial">' + estr('js_acbadgepartial', partialCount) + '</span>';
+                    html += '<span class="lm-ac-badge lm-ac-badge-notmet">' + estr('js_acbadgenotmet', notMetCount) + '</span>';
+                    html += '<span class="lm-ac-badge lm-ac-badge-pending">' + estr('js_acbadgepending', acCount - metCount - partialCount - notMetCount) + '</span>';
                     html += '</div>';
                     if (canManage && lastScannedModules && lastScannedModules.length > 0) {
-                        var acCost = byok ? 'runs on your own AI' : '30 credits';
+                        var acCost = byok ? str('js_runsownai') : str('js_credits', 30);
                         var acIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"' +
                             ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
                             '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>';
                         html += '<button type="button" class="lm-btn lm-btn-ai-action lm-ac-analyse-btn"' +
-                            ' data-testid="button-analyse-ac-conditions" title="AI analyses scanned activities and fills' +
-                            ' How Addressed and Evidence columns (' + acCost + ')">' + acIcon + ' AI Analyse</button>';
+                            ' data-testid="button-analyse-ac-conditions" title="' + estr('js_acanalysetitle', acCost) + '">' +
+                            acIcon + ' ' + estr('js_aianalyse') + '</button>';
                     }
                     html += '</div>';
                 }
@@ -1523,10 +1673,10 @@ notMetCount = 0;
                 if (!state.acData || state.acData.length === 0) {
                     html += '<div class="lm-ac-empty">';
                     html += '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
-                    html += '<p>No assessment conditions loaded.</p>';
-                    html += '<p class="lm-ac-empty-hint">Fetch or paste TGA unit data above to auto-populate, or add conditions manually.</p>';
+                    html += '<p>' + estr('js_noac') + '</p>';
+                    html += '<p class="lm-ac-empty-hint">' + estr('js_noachint') + '</p>';
                     if (canManage) {
-                        html += '<button type="button" class="lm-btn lm-btn-ghost lm-ac-add-btn" data-testid="button-add-ac-condition">' + addIcon + ' Add Condition</button>';
+                        html += '<button type="button" class="lm-btn lm-btn-ghost lm-ac-add-btn" data-testid="button-add-ac-condition">' + addIcon + ' ' + estr('js_addcondition') + '</button>';
                     }
                     html += '</div>';
                 } else {
@@ -1535,11 +1685,11 @@ notMetCount = 0;
                     html += '<thead>';
                     html += '<tr class="lm-ac-thead-row">';
                     html += '<th class="lm-ac-th lm-ac-th-num">#</th>';
-                    html += '<th class="lm-ac-th lm-ac-th-condition">Assessment Condition</th>';
-                    html += '<th class="lm-ac-th lm-ac-th-addressed">How Addressed</th>';
-                    html += '<th class="lm-ac-th lm-ac-th-evidence">Evidence / Resources</th>';
-                    html += '<th class="lm-ac-th lm-ac-th-status">Compliance Status</th>';
-                    html += '<th class="lm-ac-th lm-ac-th-notes">Notes</th>';
+                    html += '<th class="lm-ac-th lm-ac-th-condition">' + estr('js_accondition') + '</th>';
+                    html += '<th class="lm-ac-th lm-ac-th-addressed">' + estr('js_achowaddressed') + '</th>';
+                    html += '<th class="lm-ac-th lm-ac-th-evidence">' + estr('js_acevidence') + '</th>';
+                    html += '<th class="lm-ac-th lm-ac-th-status">' + estr('js_acstatus') + '</th>';
+                    html += '<th class="lm-ac-th lm-ac-th-notes">' + estr('js_notes') + '</th>';
                     if (canManage) {
  html += '<th class="lm-ac-th lm-ac-th-actions"></th>';
 }
@@ -1566,21 +1716,21 @@ notMetCount = 0;
                             html += '<td class="lm-ac-td lm-ac-td-evidence"><div class="lm-ac-cell-edit" contenteditable="true" data-ac-id="' + ac.id + '" data-ac-field="evidence" data-testid="ac-evidence-' + ac.id + '" placeholder="List resources, tools, documents...">' + escapeHtml(ac.evidence || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-status">';
                             html += '<select class="lm-ac-status-select" data-ac-id="' + ac.id + '" data-testid="ac-status-' + ac.id + '">';
-                            html += '<option value=""' + (!ac.status ? ' selected' : '') + '>Not Yet Assessed</option>';
-                            html += '<option value="met"' + (ac.status === 'met' ? ' selected' : '') + '>Met</option>';
-                            html += '<option value="partial"' + (ac.status === 'partial' ? ' selected' : '') + '>Partially Met</option>';
-                            html += '<option value="not_met"' + (ac.status === 'not_met' ? ' selected' : '') + '>Not Met</option>';
+                            html += '<option value=""' + (!ac.status ? ' selected' : '') + '>' + estr('js_acnotassessed') + '</option>';
+                            html += '<option value="met"' + (ac.status === 'met' ? ' selected' : '') + '>' + estr('js_acmet') + '</option>';
+                            html += '<option value="partial"' + (ac.status === 'partial' ? ' selected' : '') + '>' + estr('js_acpartial') + '</option>';
+                            html += '<option value="not_met"' + (ac.status === 'not_met' ? ' selected' : '') + '>' + estr('js_acnotmet') + '</option>';
                             html += '</select>';
                             html += '</td>';
                             html += '<td class="lm-ac-td lm-ac-td-notes"><div class="lm-ac-cell-edit" contenteditable="true" data-ac-id="' + ac.id + '" data-ac-field="notes" data-testid="ac-notes-' + ac.id + '">' + escapeHtml(ac.notes || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-actions">';
-                            html += '<button type="button" class="lm-icon-btn lm-icon-btn-danger lm-ac-remove-btn" data-ac-id="' + ac.id + '" title="Remove condition" data-testid="ac-remove-' + ac.id + '">' + removeIcon + '</button>';
+                            html += '<button type="button" class="lm-icon-btn lm-icon-btn-danger lm-ac-remove-btn" data-ac-id="' + ac.id + '" title="' + estr('js_removecondition') + '" data-testid="ac-remove-' + ac.id + '">' + removeIcon + '</button>';
                             html += '</td>';
                         } else {
                             html += '<td class="lm-ac-td lm-ac-td-condition"><div class="lm-ac-cell-view">' + escapeHtml(ac.text || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-addressed"><div class="lm-ac-cell-view">' + escapeHtml(ac.addressed || '') + '</div></td>';
                             html += '<td class="lm-ac-td lm-ac-td-evidence"><div class="lm-ac-cell-view">' + escapeHtml(ac.evidence || '') + '</div></td>';
-                            var statusText = {met: 'Met', partial: 'Partially Met', not_met: 'Not Met', '': 'Not Yet Assessed'}[ac.status || ''];
+                            var statusText = {met: str('js_acmet'), partial: str('js_acpartial'), not_met: str('js_acnotmet'), '': str('js_acnotassessed')}[ac.status || ''];
                             html += '<td class="lm-ac-td lm-ac-td-status"><span class="lm-ac-status-pill lm-ac-status-' + (ac.status || 'pending') + '">' + escapeHtml(statusText) + '</span></td>';
                             html += '<td class="lm-ac-td lm-ac-td-notes"><div class="lm-ac-cell-view">' + escapeHtml(ac.notes || '') + '</div></td>';
                         }
@@ -1593,7 +1743,7 @@ notMetCount = 0;
                         html += '<tfoot>';
                         html += '<tr class="lm-ac-add-row">';
                         html += '<td colspan="7">';
-                        html += '<button type="button" class="lm-btn lm-btn-ghost lm-ac-add-btn" data-testid="button-add-ac-condition">' + addIcon + ' Add Condition</button>';
+                        html += '<button type="button" class="lm-btn lm-btn-ghost lm-ac-add-btn" data-testid="button-add-ac-condition">' + addIcon + ' ' + estr('js_addcondition') + '</button>';
                         html += '</td>';
                         html += '</tr>';
                         html += '</tfoot>';
@@ -1685,7 +1835,7 @@ notMetCount = 0;
                 $(wrap).on('click', '.lm-ac-analyse-btn', function() {
                     var btn = this;
                     btn.disabled = true;
-                    btn.innerHTML = '<span class="lm-spinner" style="width:12px;height:12px;border-width:2px;margin-right:5px;"></span> Analysing...';
+                    btn.innerHTML = '<span class="lm-spinner" style="width:12px;height:12px;border-width:2px;margin-right:5px;"></span> ' + estr('js_analysing');
 
                     var modules = lastScannedModules || [];
                     var payload = {
@@ -1796,7 +1946,7 @@ notMetCount = 0;
                 html += '<div class="lm-header">';
                 html += '<div class="lm-header-top">';
                 html += '<div class="lm-header-title-group">';
-                html += '<h2 class="lm-title">AI Mapping</h2>';
+                html += '<h2 class="lm-title">' + estr('pluginname') + '</h2>';
                 if (state.unitCode) {
                     html += '<span class="lm-unit-badge">' + escapeHtml(state.unitCode) + '</span>';
                 }
@@ -1805,7 +1955,7 @@ notMetCount = 0;
                 html += '<button type="button" class="lm-btn lm-btn-secondary" id="lm-csv-btn" data-testid="button-export-csv">' + downloadIcon + ' CSV</button>';
                 html += '<button type="button" class="lm-btn lm-btn-secondary" id="lm-pdf-btn" data-testid="button-export-pdf">' + fileIcon + ' PDF</button>';
                 if (canManage) {
-                    html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-save-btn" disabled data-testid="button-save-mapping">Saved</button>';
+                    html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-save-btn" disabled data-testid="button-save-mapping">' + estr('js_savedbutton') + '</button>';
                 }
                 html += '</div>';
                 html += '</div>';
@@ -1818,29 +1968,28 @@ notMetCount = 0;
                     if (state.courseBuilderGenerated) {
                         // Made by AI Course Builder: the table is ready, so the build steps are
                         // tucked away and not presented as things still to do (or to pay for).
-                        html += '<div class="alert alert-info lm-cb-note">This mapping was built by AI Course Builder ' +
-                            'from the curriculum outcomes and the course activities. You can edit any cell, then save.';
-                        html += '<details class="mt-2"><summary>Rebuild the mapping</summary>';
+                        html += '<div class="alert alert-info lm-cb-note">' + estr('js_cbnote');
+                        html += '<details class="mt-2"><summary>' + estr('js_rebuild') + '</summary>';
                     }
                     html += '<div class="lm-workflow">';
 
                     html += '<div class="lm-step' + (hasRows ? ' lm-step-done' : '') + '">';
                     html += '<div class="lm-step-header">';
                     html += '<span class="lm-step-number">' + (hasRows ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '1') + '</span>';
-                    html += '<span class="lm-step-title">' + (isVetFramework ? 'Add TGA Unit Data' : 'Add curriculum outcomes') + '</span>';
+                    html += '<span class="lm-step-title">' + (isVetFramework ? estr('js_step1vet') : estr('js_step1')) + '</span>';
                     html += '</div>';
                     html += '<div class="lm-step-body">';
-                    html += '<p class="lm-step-desc">' + (isVetFramework ? 'Fetch directly from training.gov.au by unit code, or paste raw text.' : 'Paste curriculum outcomes or requirements, one per line.') + '</p>';
+                    html += '<p class="lm-step-desc">' + (isVetFramework ? estr('js_step1descvet') : estr('js_step1desc')) + '</p>';
                     if (isVetFramework) {
                         html += '<div class="lm-fetch-tga-row">';
-                        html += '<input type="text" class="lm-input lm-fetch-tga-input" id="lm-tga-code-input" placeholder="e.g. BSBTEC201" value="' + escapeHtml(state.unitCode || '') + '" data-testid="input-tga-code" />';
-                        html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-fetch-tga-btn" data-testid="button-fetch-tga">' + scanIcon + ' Fetch from TGA</button>';
+                        html += '<input type="text" class="lm-input lm-fetch-tga-input" id="lm-tga-code-input" placeholder="' + estr('js_unitcodeexample') + '" value="' + escapeHtml(state.unitCode || '') + '" data-testid="input-tga-code" />';
+                        html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-fetch-tga-btn" data-testid="button-fetch-tga">' + scanIcon + ' ' + estr('js_fetchtga') + '</button>';
                         html += '</div>';
                     }
                     html += '<details class="lm-details lm-paste-details">';
-                    html += '<summary class="lm-summary lm-summary-sm">' + (isVetFramework ? 'Or paste text manually' : 'Paste outcomes or requirements') + '</summary>';
+                    html += '<summary class="lm-summary lm-summary-sm">' + (isVetFramework ? estr('js_pastemanualvet') : estr('js_pastemanual')) + '</summary>';
                     html += '<div class="lm-details-content lm-details-content-sm">';
-                    html += '<textarea class="lm-textarea" id="lm-tga-paste" rows="6" placeholder="' + (isVetFramework ? 'Paste TGA unit elements, performance criteria, foundation skills, KE, PE here...' : 'Paste one outcome or curriculum requirement per line...') + '" data-testid="textarea-tga-paste"></textarea>';
+                    html += '<textarea class="lm-textarea" id="lm-tga-paste" rows="6" placeholder="' + (isVetFramework ? estr('js_pasteplaceholdervet') : estr('js_pasteplaceholder')) + '" data-testid="textarea-tga-paste"></textarea>';
                     html += '</div>';
                     html += '</details>';
                     html += '</div>';
@@ -1849,47 +1998,47 @@ notMetCount = 0;
                     html += '<div class="lm-step">';
                     html += '<div class="lm-step-header">';
                     html += '<span class="lm-step-number">2</span>';
-                    html += '<span class="lm-step-title">Parse & Build Table</span>';
+                    html += '<span class="lm-step-title">' + estr('js_step2') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-step-body">';
-                    html += '<p class="lm-step-desc">' + (isVetFramework ? 'Parse the TGA text into elements, performance criteria, KE, PE and foundation skills rows.' : 'Create one outcome row for each non-empty line of pasted curriculum text.') + '</p>';
-                    html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-parse-tga-btn" data-testid="button-parse-tga">' + fileIcon + (isVetFramework ? ' Parse & Build Rows' : ' Build Outcome Rows') + '</button>';
+                    html += '<p class="lm-step-desc">' + (isVetFramework ? estr('js_step2descvet') : estr('js_step2desc')) + '</p>';
+                    html += '<button type="button" class="lm-btn lm-btn-primary" id="lm-parse-tga-btn" data-testid="button-parse-tga">' + fileIcon + ' ' + (isVetFramework ? estr('js_parsebuildvet') : estr('js_parsebuild')) + '</button>';
                     html += '</div>';
                     html += '</div>';
 
                     html += '<div class="lm-step">';
                     html += '<div class="lm-step-header">';
                     html += '<span class="lm-step-number">3</span>';
-                    html += '<span class="lm-step-title">Scan Course Activities</span>';
+                    html += '<span class="lm-step-title">' + estr('js_step3') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-step-body">';
-                    html += '<p class="lm-step-desc">Scan this Moodle course to find all activities, quizzes, assignments, and AI plugin content.</p>';
-                    html += '<button type="button" class="lm-btn lm-btn-secondary" id="lm-scan-btn" data-testid="button-scan-course">' + scanIcon + ' Scan Course</button>';
+                    html += '<p class="lm-step-desc">' + estr('js_step3desc') + '</p>';
+                    html += '<button type="button" class="lm-btn lm-btn-secondary" id="lm-scan-btn" data-testid="button-scan-course">' + scanIcon + ' ' + estr('js_scancourse') + '</button>';
                     html += '</div>';
                     html += '</div>';
 
                     html += '<div class="lm-step">';
                     html += '<div class="lm-step-header">';
                     html += '<span class="lm-step-number">4</span>';
-                    html += '<span class="lm-step-title">AI Analyse</span>';
+                    html += '<span class="lm-step-title">' + estr('js_aianalyse') + '</span>';
                     html += byok
                         ? '<span class="lm-step-badge lm-step-badge-ownai"><i class="fa fa-key" aria-hidden="true"></i>' +
-                            ' Your own AI</span>'
-                        : '<span class="lm-step-badge">100 credits</span>';
+                            ' ' + estr('js_ownai') + '</span>'
+                        : '<span class="lm-step-badge">' + estr('js_credits', 100) + '</span>';
                     html += '</div>';
                     html += '<div class="lm-step-body">';
-                    html += '<p class="lm-step-desc">AI maps scanned activities to your ' + (isVetFramework ? 'TGA rows' : 'outcome rows') + '. Only empty cells are filled; existing entries are preserved.</p>';
-                    html += '<button type="button" class="lm-btn lm-btn-ai-action" id="lm-ai-analyse-btn" data-testid="button-ai-analyse">' + aiIcon + ' AI Analyse</button>';
+                    html += '<p class="lm-step-desc">' + (isVetFramework ? estr('js_step4descvet') : estr('js_step4desc')) + '</p>';
+                    html += '<button type="button" class="lm-btn lm-btn-ai-action" id="lm-ai-analyse-btn" data-testid="button-ai-analyse">' + aiIcon + ' ' + estr('js_aianalyse') + '</button>';
                     html += '</div>';
                     html += '</div>';
 
                     html += '<div class="lm-step">';
                     html += '<div class="lm-step-header">';
                     html += '<span class="lm-step-number">5</span>';
-                    html += '<span class="lm-step-title">Review & Save</span>';
+                    html += '<span class="lm-step-title">' + estr('js_step5') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-step-body">';
-                    html += '<p class="lm-step-desc">Review the mapping table, make edits, then save. Export as CSV or PDF anytime.</p>';
+                    html += '<p class="lm-step-desc">' + estr('js_step5desc') + '</p>';
                     html += '</div>';
                     html += '</div>';
 
@@ -1931,11 +2080,11 @@ notMetCount = 0;
                         });
                     }).length;
                     var html = '';
-                    html += '<div class="lm-stat"><span class="lm-stat-value">' + outcomeRows.length + '</span><span class="lm-stat-label">Outcomes</span></div>';
-                    html += '<div class="lm-stat"><span class="lm-stat-value">' + coveredRows + '</span><span class="lm-stat-label">Outcomes mapped</span></div>';
+                    html += '<div class="lm-stat"><span class="lm-stat-value">' + outcomeRows.length + '</span><span class="lm-stat-label">' + estr('js_statoutcomes') + '</span></div>';
+                    html += '<div class="lm-stat"><span class="lm-stat-value">' + coveredRows + '</span><span class="lm-stat-label">' + estr('js_statoutcomesmapped') + '</span></div>';
                     html += '<div class="lm-stat"><span class="lm-stat-value">' + state.columns.filter(function(c) {
  return c.group !== 'unit';
-}).length + '</span><span class="lm-stat-label">Activity columns</span></div>';
+}).length + '</span><span class="lm-stat-label">' + estr('js_statactivitycols') + '</span></div>';
                     return html;
                 }
                 /* Build a row-id  ->  row lookup so we can check each PC's parent. */
@@ -1979,6 +2128,10 @@ notMetCount = 0;
                 var peTitles = ['performance evidence', 'required skills'];
                 var fsTitles = ['foundation skills'];
                 var acTitles = ['assessment conditions'];
+                // Section headings made in another language carry the translated labels.
+                keTitles.push(str('js_knowledgeevidence').toLowerCase());
+                peTitles.push(str('js_performanceevidence').toLowerCase());
+                fsTitles.push(str('js_foundationskills').toLowerCase());
                 state.rows.forEach(function(r) {
                     if (r.isElement && r.isShaded) {
                         var t = (r.title || '').toLowerCase().trim();
@@ -2026,23 +2179,23 @@ notMetCount = 0;
                 var html = '';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + elementCount + '</span>';
-                html += '<span class="lm-stat-label">Elements</span>';
+                html += '<span class="lm-stat-label">' + estr('js_statelements') + '</span>';
                 html += '</div>';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + pcCount + '</span>';
-                html += '<span class="lm-stat-label">Performance Criteria</span>';
+                html += '<span class="lm-stat-label">' + estr('js_statpcs') + '</span>';
                 html += '</div>';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + keCount + '</span>';
-                html += '<span class="lm-stat-label">Knowledge Evidence</span>';
+                html += '<span class="lm-stat-label">' + estr('js_knowledgeevidence') + '</span>';
                 html += '</div>';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + peCount + '</span>';
-                html += '<span class="lm-stat-label">Performance Evidence</span>';
+                html += '<span class="lm-stat-label">' + estr('js_performanceevidence') + '</span>';
                 html += '</div>';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + fsCount + '</span>';
-                html += '<span class="lm-stat-label">Foundation Skills</span>';
+                html += '<span class="lm-stat-label">' + estr('js_foundationskills') + '</span>';
                 html += '</div>';
                 var acCount = state.acData ? state.acData.length : 0;
                 var acMet = state.acData ? state.acData.filter(function(a) {
@@ -2051,16 +2204,16 @@ notMetCount = 0;
 
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + state.columns.length + '</span>';
-                html += '<span class="lm-stat-label">Columns</span>';
+                html += '<span class="lm-stat-label">' + estr('js_statcolumns') + '</span>';
                 html += '</div>';
                 html += '<div class="lm-stat">';
                 html += '<span class="lm-stat-value">' + completionPct + '%</span>';
-                html += '<span class="lm-stat-label">Cells Filled</span>';
+                html += '<span class="lm-stat-label">' + estr('js_statcellsfilled') + '</span>';
                 html += '</div>';
                 if (acCount > 0) {
                     html += '<div class="lm-stat lm-stat-ac">';
                     html += '<span class="lm-stat-value">' + acMet + '/' + acCount + '</span>';
-                    html += '<span class="lm-stat-label">AC Met</span>';
+                    html += '<span class="lm-stat-label">' + estr('js_statacmet') + '</span>';
                     html += '</div>';
                 }
                 return html;
@@ -2100,7 +2253,7 @@ notMetCount = 0;
                     var btn = this;
                     var origHtml = btn.innerHTML;
                     btn.disabled = true;
-                    btn.innerHTML = '<span class="lm-spinner"></span> Fetching...';
+                    btn.innerHTML = '<span class="lm-spinner"></span> ' + estr('js_fetching');
                     callService('fetch_unit', {unitcode: code}, function(resp) {
                             btn.disabled = false;
                             btn.innerHTML = origHtml;
@@ -2286,13 +2439,13 @@ notMetCount = 0;
                     var btn = this;
                     var scanIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
                     btn.disabled = true;
-                    btn.textContent = 'Scanning...';
+                    btn.textContent = str('js_scanning');
                     /**
                      * Reset btn.
                      */
                     function resetBtn() {
                         btn.disabled = false;
-                        btn.innerHTML = scanIcon + ' Scan Course';
+                        btn.innerHTML = scanIcon + ' ' + estr('js_scancourse');
                     }
                     scanCourse(function(modules) {
                         resetBtn();
@@ -2313,7 +2466,7 @@ notMetCount = 0;
                      */
                     function resetBtn() {
                         btn.disabled = false;
-                        btn.innerHTML = aiIcon + ' AI Analyse';
+                        btn.innerHTML = aiIcon + ' ' + estr('js_aianalyse');
                     }
 
                     /**
@@ -2365,7 +2518,7 @@ notMetCount = 0;
                      */
                     function startAnalysis() {
                         btn.disabled = true;
-                        btn.innerHTML = '<span class="lm-spinner"></span> Analysing...';
+                        btn.innerHTML = '<span class="lm-spinner"></span> ' + estr('js_analysing');
                         if (lastScannedModules) {
                             doAnalyse(lastScannedModules);
                         } else {
@@ -2379,7 +2532,7 @@ notMetCount = 0;
                     }
 
                     btn.disabled = true;
-                    btn.innerHTML = '<span class="lm-spinner"></span> Checking credits...';
+                    btn.innerHTML = '<span class="lm-spinner"></span> ' + estr('js_checkingcredits');
                     callService('get_credits', {}, function(resp) {
                             resetBtn();
                             if (resp && resp.ok && resp.byok) {
@@ -2388,7 +2541,7 @@ notMetCount = 0;
                             }
                             if (resp && resp.ok) {
                                 var bal = resp.credits;
-                                var balDisplay = (bal === -1) ? 'Unlimited' : bal;
+                                var balDisplay = (bal === -1) ? str('js_unlimited') : bal;
                                 if (bal !== -1 && bal < 100) {
                                     showToast(str('js_creditsshort', bal), 'error');
                                     return;
@@ -2527,7 +2680,7 @@ notMetCount = 0;
 }
                         } else {
                             if (errorCallback) {
- errorCallback((result && result.error) || 'AI analysis returned no mappings');
+ errorCallback((result && result.error) || str('js_ainomappings'));
 }
                         }
                     }, function(xhr) {
@@ -2659,31 +2812,31 @@ notMetCount = 0;
                 var mappings = result.mappings || [];
                 var html = '<div class="lm-ai-results-inner">';
 
-                html += '<h3 class="lm-ai-title">AI Analysis Results</h3>';
+                html += '<h3 class="lm-ai-title">' + estr('js_airesults') + '</h3>';
 
                 if (summary) {
                     html += '<div class="lm-ai-summary-grid">';
                     html += '<div class="lm-ai-stat lm-ai-stat-total">';
                     html += '<span class="lm-ai-stat-value">' + (summary.totalRows || 0) + '</span>';
-                    html += '<span class="lm-ai-stat-label">Total Rows</span>';
+                    html += '<span class="lm-ai-stat-label">' + estr('js_totalrows') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-ai-stat lm-ai-stat-covered">';
                     html += '<span class="lm-ai-stat-value">' + (summary.fullyCovered || 0) + '</span>';
-                    html += '<span class="lm-ai-stat-label">Fully Covered</span>';
+                    html += '<span class="lm-ai-stat-label">' + estr('js_fullycovered') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-ai-stat lm-ai-stat-partial">';
                     html += '<span class="lm-ai-stat-value">' + (summary.partiallyCovered || 0) + '</span>';
-                    html += '<span class="lm-ai-stat-label">Partially Covered</span>';
+                    html += '<span class="lm-ai-stat-label">' + estr('js_partiallycovered') + '</span>';
                     html += '</div>';
                     html += '<div class="lm-ai-stat lm-ai-stat-gap">';
                     html += '<span class="lm-ai-stat-value">' + (summary.notCovered || 0) + '</span>';
-                    html += '<span class="lm-ai-stat-label">Not Covered</span>';
+                    html += '<span class="lm-ai-stat-label">' + estr('js_notcovered') + '</span>';
                     html += '</div>';
                     html += '</div>';
 
                     if (summary.recommendations && summary.recommendations.length > 0) {
                         html += '<div class="lm-ai-recommendations">';
-                        html += '<h4>Recommendations</h4>';
+                        html += '<h4>' + estr('js_recommendations') + '</h4>';
                         html += '<ul class="lm-ai-rec-list">';
                         summary.recommendations.forEach(function(rec) {
                             html += '<li>' + escapeHtml(rec) + '</li>';
@@ -2698,7 +2851,7 @@ notMetCount = 0;
 });
                 if (gapRows.length > 0) {
                     html += '<div class="lm-ai-gaps">';
-                    html += '<h4>Identified Gaps</h4>';
+                    html += '<h4>' + estr('js_gaps') + '</h4>';
                     html += '<div class="lm-ai-gap-list">';
                     gapRows.forEach(function(m) {
                         var conf = m.confidence || 'medium';
@@ -2706,7 +2859,8 @@ notMetCount = 0;
                         html += '<div class="lm-ai-gap-item">';
                         html += '<div class="lm-ai-gap-row">';
                         html += '<span class="lm-ai-gap-title">' + escapeHtml(m.rowTitle || '') + '</span>';
-                        html += '<span class="lm-ai-conf-badge ' + confClass + '">' + conf + '</span>';
+                        var confKey = conf === 'high' ? 'js_confhigh' : conf === 'low' ? 'js_conflow' : 'js_confmedium';
+                        html += '<span class="lm-ai-conf-badge ' + confClass + '">' + estr(confKey) + '</span>';
                         html += '</div>';
                         html += '<div class="lm-ai-gap-desc">' + escapeHtml(m.gaps) + '</div>';
                         html += '</div>';
@@ -2717,9 +2871,9 @@ notMetCount = 0;
 
                 if (result.creditsUsed) {
                     html += '<div class="lm-ai-credits">';
-                    html += 'Credits used: ' + result.creditsUsed;
+                    html += estr('js_creditsused', result.creditsUsed);
                     if (result.remainingCredits !== undefined && result.remainingCredits !== 'unlimited') {
-                        html += ' | Remaining: ' + result.remainingCredits;
+                        html += ' | ' + estr('js_creditsremaining', result.remainingCredits);
                     }
                     html += '</div>';
                 }
@@ -2730,27 +2884,27 @@ notMetCount = 0;
                 container.style.display = 'block';
             }
 
-            // Master map: modname -> { title, group } for auto-column creation
+            // Master map: modname -> { group } for auto-column creation
             var ACTIVITY_COL_DEFS = {
-                contentcreator:       {title: 'Content Creator', group: 'learning'},
-                aiactivities:         {title: 'Learning Activities', group: 'learning'},
-                aiknowledgecheck:     {title: 'Knowledge Check', group: 'assessment'},
-                essaymaker:           {title: 'Quiz', group: 'assessment'},
-                practicalassessment:  {title: 'Practical Assessment', group: 'assessment'},
-                assign:               {title: 'Assignments', group: 'assessment'},
-                quiz:             {title: 'Quiz', group: 'assessment'},
-                lesson:           {title: 'Lessons', group: 'learning'},
-                book:             {title: 'Books', group: 'learning'},
-                page:             {title: 'Resources', group: 'learning'},
-                resource:         {title: 'Resources', group: 'learning'},
-                url:              {title: 'Resources', group: 'learning'},
-                forum:            {title: 'Forums', group: 'learning'},
-                workshop:         {title: 'Workshops', group: 'assessment'},
-                glossary:         {title: 'Resources', group: 'learning'},
-                wiki:             {title: 'Resources', group: 'learning'},
-                h5pactivity:      {title: 'Resources', group: 'learning'},
-                scorm:            {title: 'SCORM', group: 'learning'},
-                lti:              {title: 'Resources', group: 'learning'}
+                contentcreator:       {group: 'learning'},
+                aiactivities:         {group: 'learning'},
+                aiknowledgecheck:     {group: 'assessment'},
+                essaymaker:           {group: 'assessment'},
+                practicalassessment:  {group: 'assessment'},
+                assign:               {group: 'assessment'},
+                quiz:             {group: 'assessment'},
+                lesson:           {group: 'learning'},
+                book:             {group: 'learning'},
+                page:             {group: 'learning'},
+                resource:         {group: 'learning'},
+                url:              {group: 'learning'},
+                forum:            {group: 'learning'},
+                workshop:         {group: 'assessment'},
+                glossary:         {group: 'learning'},
+                wiki:             {group: 'learning'},
+                h5pactivity:      {group: 'learning'},
+                scorm:            {group: 'learning'},
+                lti:              {group: 'learning'}
             };
 
             /**
@@ -2882,15 +3036,6 @@ notMetCount = 0;
                 return syncColumnsForModules(modules);
             }
 
-            // Returns the column title this modname maps to (for display in scan cards)
-            /**
-             * Get column title for mod.
-             * @param {*} modname The modname.
-             */
-            function getColumnTitleForMod(modname) {
-                var def = ACTIVITY_COL_DEFS[modname];
-                return def ? def.title : null;
-            }
 
             /**
              * Get module friendly name.
@@ -2898,25 +3043,25 @@ notMetCount = 0;
              */
             function getModuleFriendlyName(modname) {
                 var names = {
-                    contentcreator:      'Content Creator',
-                    aiactivities:        'Learning Activities',
-                    aiknowledgecheck:    'Knowledge Check',
-                    essaymaker:          'AI Quiz',
-                    practicalassessment: 'Practical Assessment',
-                    assign:              'Assignment',
-                    quiz:                'Quiz',
-                    lesson:              'Lesson',
-                    book:                'Book',
-                    page:                'Resource',
-                    resource:            'Resource',
-                    url:                 'Resource',
-                    forum:               'Forum',
-                    workshop:            'Workshop',
-                    glossary:            'Glossary',
-                    wiki:                'Wiki',
+                    contentcreator:      str('js_mod_contentcreator'),
+                    aiactivities:        str('js_mod_aiactivities'),
+                    aiknowledgecheck:    str('js_mod_aiknowledgecheck'),
+                    essaymaker:          str('js_mod_essaymaker'),
+                    practicalassessment: str('js_mod_practicalassessment'),
+                    assign:              str('js_mod_assign'),
+                    quiz:                str('js_mod_quiz'),
+                    lesson:              str('js_mod_lesson'),
+                    book:                str('js_mod_book'),
+                    page:                str('js_mod_resource'),
+                    resource:            str('js_mod_resource'),
+                    url:                 str('js_mod_resource'),
+                    forum:               str('js_mod_forum'),
+                    workshop:            str('js_mod_workshop'),
+                    glossary:            str('js_mod_glossary'),
+                    wiki:                str('js_mod_wiki'),
                     h5pactivity:         'H5P',
                     scorm:               'SCORM',
-                    lti:                 'External Tool'
+                    lti:                 str('js_mod_lti')
                 };
                 return names[modname] || modname;
             }
@@ -2961,7 +3106,7 @@ notMetCount = 0;
 }
 
                 if (modules.length === 0) {
-                    container.innerHTML = '<div class="lm-scan-empty">No compatible activities found in this course.</div>';
+                    container.innerHTML = '<div class="lm-scan-empty">' + estr('js_noactivities') + '</div>';
                     container.style.display = 'block';
                     return;
                 }
@@ -2975,10 +3120,10 @@ notMetCount = 0;
                 // V1.0.46 FIX-LM-SELECT: Add select/deselect controls so teacher can choose
                 // which activities to include in AI Analyse. All selected by default.
                 var html = '<div class="lm-scan-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">';
-                html += '<h3 class="lm-scan-title" style="margin:0;">Course Activities Found (' + modules.length + ')</h3>';
+                html += '<h3 class="lm-scan-title" style="margin:0;">' + estr('js_activitiesheading', modules.length) + '</h3>';
                 html += '<div style="display:flex;align-items:center;gap:8px;">';
-                html += '<button type="button" id="lm-scan-select-all" class="lm-btn lm-btn-secondary" style="font-size:0.8rem;padding:4px 10px;">Select All</button>';
-                html += '<button type="button" id="lm-scan-deselect-all" class="lm-btn lm-btn-secondary" style="font-size:0.8rem;padding:4px 10px;">Deselect All</button>';
+                html += '<button type="button" id="lm-scan-select-all" class="lm-btn lm-btn-secondary" style="font-size:0.8rem;padding:4px 10px;">' + estr('js_selectall') + '</button>';
+                html += '<button type="button" id="lm-scan-deselect-all" class="lm-btn lm-btn-secondary" style="font-size:0.8rem;padding:4px 10px;">' + estr('js_deselectall') + '</button>';
                 html += '</div></div>';
                 html += '<div class="lm-scan-grid">';
                 modules.forEach(function(mod, idx) {
@@ -2986,7 +3131,7 @@ notMetCount = 0;
                     var def = ACTIVITY_COL_DEFS[mod.modname];
 
                     html += '<div class="lm-scan-card" style="position:relative;">';
-                    html += '<label style="position:absolute;top:8px;right:8px;cursor:pointer;" title="Include in AI Analyse">';
+                    html += '<label style="position:absolute;top:8px;right:8px;cursor:pointer;" title="' + estr('js_includeinai') + '">';
                     html += '<input type="checkbox" class="lm-scan-mod-chk" data-idx="' + idx + '" checked style="width:15px;height:15px;cursor:pointer;">';
                     html += '</label>';
                     html += '<div class="lm-scan-card-icon" style="background:' + mi.color + ';">' + mi.icon + '</div>';
@@ -2997,22 +3142,22 @@ notMetCount = 0;
  html += '<span class="lm-scan-card-col">\u2192 ' + escapeHtml(mod.name) + ' (' + escapeHtml(getGroupLabel(def.group)) + ')</span>';
 }
                     if (mod.sectionName) {
- html += '<span class="lm-scan-card-count">Section: ' + escapeHtml(mod.sectionName) + '</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_section', mod.sectionName) + '</span>';
 }
                     if (mod.topics && mod.topics.length) {
- html += '<span class="lm-scan-card-count">' + mod.topics.length + ' topics</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_counttopics', mod.topics.length) + '</span>';
 }
                     if (mod.questions && mod.questions.length) {
- html += '<span class="lm-scan-card-count">' + mod.questions.length + ' questions</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_countquestions', mod.questions.length) + '</span>';
 }
                     if (mod.activities && mod.activities.length) {
- html += '<span class="lm-scan-card-count">' + mod.activities.length + ' activities</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_countactivities', mod.activities.length) + '</span>';
 }
                     if (mod.pages && mod.pages.length) {
- html += '<span class="lm-scan-card-count">' + mod.pages.length + ' pages</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_countpages', mod.pages.length) + '</span>';
 }
                     if (mod.chapters && mod.chapters.length) {
- html += '<span class="lm-scan-card-count">' + mod.chapters.length + ' chapters</span>';
+ html += '<span class="lm-scan-card-count">' + estr('js_countchapters', mod.chapters.length) + '</span>';
 }
                     html += '</div>';
                     html += '</div>';
@@ -3074,10 +3219,14 @@ notMetCount = 0;
             var requests = STRING_KEYS.map(function(key) {
                 return {key: key, component: 'mod_learningmapping'};
             });
+            requests.push({key: 'pluginname', component: 'mod_learningmapping'});
+            requests.push({key: 'thislanguage', component: 'langconfig'});
             Str.get_strings(requests).then(function(values) {
                 STRING_KEYS.forEach(function(key, i) {
                     strings[key] = values[i];
                 });
+                strings.pluginname = values[STRING_KEYS.length];
+                strings.thislanguage = values[STRING_KEYS.length + 1];
                 start.apply(null, args);
             }).catch(Notification.exception);
         }

@@ -1,5 +1,13 @@
 # AI Mapping
 
+## [1.2.1] - 2026-12-21
+
+### Changed
+- Every text in the mapping editor (buttons, headings, labels, hints, placeholders, the scan results, the AI results and the CSV and PDF exports) is now a language string, so the whole editor can be translated.
+- The PDF export footer no longer shows an old web address, and its date uses the site language.
+- The README shows the current release.
+- Nothing to do after upgrading.
+
 ## [1.2.0] - 2026-12-18
 
 ### Changed
